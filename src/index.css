@@ -29,3 +29,15 @@ body {
 :root {
   --soundlab-primary: #3a5bd9;
 }
+
+/* Controls are tapped, not read: a tap or long press must not select their labels */
+.ant-select,
+.ant-select-dropdown,
+.ant-segmented,
+.ant-btn,
+.ant-switch,
+.ant-menu {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
