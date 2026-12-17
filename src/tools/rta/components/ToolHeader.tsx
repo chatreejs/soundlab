@@ -1,4 +1,4 @@
-import { Menu, Tag } from 'antd';
+import { Grid, Menu, Segmented, Tag } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 
@@ -53,10 +53,41 @@ const RunningTags: React.FC = () => {
   );
 };
 
-/** A tool's name, its page tabs if it has several, and what is running */
+/**
+ * A tool's name, its page tabs if it has several, and what is running. On a
+ * phone the tabs would not fit beside the name, so they get a row of their own.
+ */
 const ToolHeader: React.FC<IToolHeaderProps> = ({ icon, name, pages }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const narrow = Grid.useBreakpoint().md === false;
+  const current = location.pathname.replace(/\/$/, '');
+
+  if (narrow) {
+    return (
+      <Header style={{ paddingBottom: pages ? 12 : 0 }}>
+        <ToolName>
+          {icon}
+          {name}
+        </ToolName>
+        <RunningTags />
+        {pages && (
+          <Segmented
+            block
+            size="small"
+            value={current}
+            options={pages.map(({ key, label }) => ({
+              value: key,
+              label: <span style={{ fontSize: 13 }}>{label}</span>,
+            }))}
+            onChange={(key) => void navigate(key)}
+            style={{ width: '100%' }}
+          />
+        )}
+      </Header>
+    );
+  }
+
   return (
     <Header>
       <ToolName>
@@ -66,7 +97,7 @@ const ToolHeader: React.FC<IToolHeaderProps> = ({ icon, name, pages }) => {
       {pages && (
         <SubNav
           mode="horizontal"
-          selectedKeys={[location.pathname.replace(/\/$/, '')]}
+          selectedKeys={[current]}
           items={pages.map(({ key, label, icon }) => ({ key, label, icon }))}
           onClick={({ key }) => void navigate(key)}
         />

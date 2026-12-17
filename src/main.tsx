@@ -8,6 +8,10 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 
+// Safari ignores user-scalable=no in the viewport tag, so stop its pinch
+// gesture here
+document.addEventListener('gesturestart', (event) => event.preventDefault());
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   // Routes start after the base path from vite.config.ts. The basename drops
   // the trailing slash, so both /soundlab and /soundlab/ match.

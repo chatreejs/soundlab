@@ -67,37 +67,58 @@ const useHeightToBottom = (
 /**
  * The live monitoring page. It shows the RTA, a spectrogram under it and the
  * input meter on the right. On wide screens it fills the window's height. On
- * narrow ones the panels stack at fixed heights.
+ * narrow ones the panels stack at fixed heights, with a sideways meter under
+ * the RTA.
  */
 const Monitor: React.FC = () => {
-  const wide = Grid.useBreakpoint().lg !== false;
+  const screens = Grid.useBreakpoint();
+  const wide = screens.lg !== false;
+  const phone = screens.md === false;
   const area = useRef<HTMLDivElement>(null);
   const height = useHeightToBottom(area, wide);
+
+  if (!wide) {
+    return (
+      <>
+        <ToolHeader icon={<SoundOutlined />} name="RTA monitor" />
+        <Flex vertical gap="middle">
+          <MicBar meter={false} />
+          <Panel size="small" title="RTA" style={{ height: phone ? 360 : 440 }}>
+            <SpectrumPanel monitor />
+          </Panel>
+          <Card size="small" title="Input level">
+            <SoundLevel />
+            <Divider style={{ margin: '12px 0' }} />
+            <LevelMeter />
+          </Card>
+          <Panel
+            size="small"
+            title="Spectrogram"
+            extra={<SpectrogramLegend />}
+            style={{ height: phone ? 300 : 360 }}
+          >
+            <Spectrogram />
+          </Panel>
+        </Flex>
+      </>
+    );
+  }
 
   return (
     <>
       <ToolHeader icon={<SoundOutlined />} name="RTA monitor" />
       <Flex vertical gap="middle">
         <MicBar meter={false} />
-        <Flex
-          ref={area}
-          gap="middle"
-          vertical={!wide}
-          style={wide && height ? { height } : undefined}
-        >
+        <Flex ref={area} gap="middle" style={height ? { height } : undefined}>
           <Flex vertical gap="middle" style={{ flex: 1, minWidth: 0 }}>
-            <Panel
-              size="small"
-              title="RTA"
-              style={wide ? { flex: 3 } : { height: 460 }}
-            >
+            <Panel size="small" title="RTA" style={{ flex: 3 }}>
               <SpectrumPanel monitor />
             </Panel>
             <Panel
               size="small"
               title="Spectrogram"
               extra={<SpectrogramLegend />}
-              style={wide ? { flex: 2 } : { height: 360 }}
+              style={{ flex: 2 }}
             >
               <Spectrogram />
             </Panel>
@@ -105,7 +126,7 @@ const Monitor: React.FC = () => {
           <Panel
             size="small"
             title="Input level"
-            style={wide ? { width: 190, flexShrink: 0 } : { height: 560 }}
+            style={{ width: 190, flexShrink: 0 }}
           >
             <SoundLevel />
             <Divider style={{ margin: '12px 0' }} />

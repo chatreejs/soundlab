@@ -49,7 +49,7 @@ const LiveStats: React.FC = () => {
 
   return (
     <Row gutter={[16, 16]}>
-      <Col xs={24} sm={12} xl={6}>
+      <Col xs={12} xl={6}>
         <StatCard
           title={`Level, ${analyzer.meterWeighting}-weighted`}
           value={
@@ -70,7 +70,7 @@ const LiveStats: React.FC = () => {
           }
         />
       </Col>
-      <Col xs={24} sm={12} xl={6}>
+      <Col xs={12} xl={6}>
         <StatCard
           title="Averaging"
           value={live ? formatSeconds(live.seconds) : '–'}
@@ -79,7 +79,7 @@ const LiveStats: React.FC = () => {
           }`}
         />
       </Col>
-      <Col xs={24} sm={12} xl={6}>
+      <Col xs={12} xl={6}>
         <StatCard
           title="Off target (RMS)"
           value={
@@ -101,7 +101,7 @@ const LiveStats: React.FC = () => {
           }
         />
       </Col>
-      <Col xs={24} sm={12} xl={6}>
+      <Col xs={12} xl={6}>
         <StatCard
           title="Calibration"
           value={
