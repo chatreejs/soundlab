@@ -26,7 +26,7 @@ The mic feeds an `AnalyserNode` with smoothing off and echo cancellation, noise 
 
 ```bash
 bun install
-bun run start        # dev server on localhost:3000
+bun run start        # dev server on localhost:3000/soundlab/
 bun run build        # tsc + vite build → build/
 bun run lint         # eslint + tsc
 bun run test         # vitest (not `bun test`)
@@ -39,10 +39,10 @@ The microphone needs a secure context: `localhost` works. To use a phone on your
 
 ```bash
 docker build -t soundlab .
-docker run --rm -p 8080:80 soundlab   # http://localhost:8080
+docker run --rm -p 8080:80 soundlab   # serves the app at /, so use a prefix-stripping proxy to try /soundlab/
 ```
 
-The image builds with Bun and serves `build/` from nginx (`config/nginx/nginx.conf`). The app has no runtime config. Serve it over HTTPS, because browsers only allow the microphone on a secure origin.
+The app lives at `/soundlab/` (Vite `base` and the router's `basename`), so it runs at https://beta.apps.chatree.dev/soundlab/ behind Traefik, which strips the prefix. The image builds with Bun and serves `build/` from nginx (`config/nginx/nginx.conf`). The app has no runtime config. Serve it over HTTPS, because browsers only allow the microphone on a secure origin.
 
 `ci/Jenkinsfile` runs as a Jenkins multibranch pipeline, the same way as the passwords app. A pull request runs lint and tests, builds the image and scans it with Trivy. `main` also runs SonarQube, pushes `chatreejs/soundlab:<version>-<commit>` to Docker Hub, deploys it to dev and waits for Promote before deploying the same image to prod.
 
