@@ -39,7 +39,7 @@ const Canvas = styled.canvas`
 const Label = styled.span`
   position: absolute;
   font-size: 11px;
-  color: rgba(0, 0, 0, 0.55);
+  color: var(--sl-text-secondary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 `;

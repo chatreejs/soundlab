@@ -1,10 +1,10 @@
-/** Level colors against the limit, readable on the dark meter tiles */
+/** Level colors against the limit, from index.css, so they suit either theme */
 export const ZONE_COLORS = {
-  ok: '#3ddc84',
-  near: '#ffd43b',
-  over: '#ff5c5c',
+  ok: 'var(--sl-zone-ok)',
+  near: 'var(--sl-zone-near)',
+  over: 'var(--sl-zone-over)',
   /** Uncalibrated levels are dBFS, which a limit in dB SPL says nothing about */
-  neutral: '#ffffff',
+  neutral: 'var(--sl-text)',
 } as const;
 
 /** How close to the limit a level turns yellow, in dB */

@@ -103,7 +103,7 @@ const HoldMarker = styled.div<IOrientation>`
 const Scale = styled.div<IOrientation>`
   position: relative;
   font-size: 11px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--sl-text-tertiary);
   font-variant-numeric: tabular-nums;
   ${({ $vertical }) =>
     $vertical
@@ -158,9 +158,10 @@ const ClipLight = styled.button<{ $on: boolean }>`
   width: 52px;
   height: 36px;
   border-radius: 4px;
-  border: 1px solid ${({ $on }) => ($on ? '#ec4647' : '#d9d9d9')};
-  background: ${({ $on }) => ($on ? '#ec4647' : '#f5f5f5')};
-  color: ${({ $on }) => ($on ? '#ffffff' : 'rgba(0, 0, 0, 0.25)')};
+  border: 1px solid
+    ${({ $on }) => ($on ? '#ec4647' : 'var(--sl-border-strong)')};
+  background: ${({ $on }) => ($on ? '#ec4647' : 'var(--sl-fill)')};
+  color: ${({ $on }) => ($on ? '#ffffff' : 'var(--sl-text-disabled)')};
   font-weight: 700;
   letter-spacing: 0.5px;
   cursor: ${({ $on }) => ($on ? 'pointer' : 'default')};

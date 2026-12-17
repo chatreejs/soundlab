@@ -11,7 +11,7 @@ const Header = styled.div`
   gap: 8px 20px;
   margin: -8px 0 24px;
   min-height: 46px;
-  border-bottom: 1px solid #e5e8ec;
+  border-bottom: 1px solid var(--sl-border);
 `;
 
 const ToolName = styled.div`

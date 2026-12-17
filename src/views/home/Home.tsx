@@ -15,8 +15,9 @@ const ToolIcon = styled.div<{ $muted?: boolean }>`
   height: 44px;
   border-radius: 10px;
   font-size: 22px;
-  color: ${({ $muted }) => ($muted ? '#8c8c8c' : 'var(--soundlab-primary)')};
-  background: ${({ $muted }) => ($muted ? '#f0f0f0' : '#eceffd')};
+  color: ${({ $muted }) =>
+    $muted ? 'var(--sl-text-tertiary)' : 'var(--soundlab-primary)'};
+  background: ${({ $muted }) => ($muted ? 'var(--sl-fill)' : 'var(--sl-accent-bg)')};
 `;
 
 const ToolCard = styled(Card)`

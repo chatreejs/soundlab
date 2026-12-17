@@ -3,6 +3,8 @@ import 'highcharts/highcharts-more';
 import 'highcharts/modules/accessibility';
 import 'highcharts/modules/exporting';
 import 'highcharts/modules/export-data';
+// Follows the highcharts-light or highcharts-dark class on the body
+import 'highcharts/themes/adaptive';
 
 import { GRID_COLOR, TEXT_SECONDARY } from '@config';
 
@@ -18,7 +20,7 @@ Highcharts.setOptions({
   legend: {
     align: 'left',
     verticalAlign: 'top',
-    itemStyle: { fontWeight: '500', color: '#191919' },
+    itemStyle: { fontWeight: '500', color: 'var(--sl-text)' },
   },
   xAxis: {
     lineColor: GRID_COLOR,
@@ -34,9 +36,10 @@ Highcharts.setOptions({
     shared: true,
     borderRadius: 8,
     borderWidth: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--sl-surface-raised)',
+    borderColor: 'var(--sl-border-strong)',
     shadow: false,
-    style: { color: '#191919' },
+    style: { color: 'var(--sl-text)' },
   },
   plotOptions: {
     series: {

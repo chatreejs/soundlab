@@ -33,7 +33,9 @@ const WeightingHelp: React.FC = () => (
       type="text"
       size="small"
       aria-label="What Z, A and C weighting mean"
-      icon={<QuestionCircleOutlined style={{ color: 'rgba(0, 0, 0, 0.45)' }} />}
+      icon={
+        <QuestionCircleOutlined style={{ color: 'var(--sl-text-tertiary)' }} />
+      }
       style={{ width: 20, height: 20, minWidth: 20 }}
     />
   </Popover>

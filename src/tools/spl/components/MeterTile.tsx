@@ -1,7 +1,6 @@
-import { ConfigProvider, Flex, Segmented, Select, theme } from 'antd';
+import { Card, Flex, Segmented, Select } from 'antd';
 import styled from 'styled-components';
 
-import { HEADER_COLOR } from '@config';
 import { formatDb } from '@utils';
 
 import { useAppDispatch, useDisplayUnit } from '../../rta/hooks';
@@ -18,14 +17,15 @@ import { useSplState } from '../hooks';
 import { setTile } from '../slice';
 import { zoneColor } from '../zones';
 
-const Tile = styled.div`
-  display: flex;
-  gap: 14px;
+const Tile = styled(Card)`
   height: 100%;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: ${HEADER_COLOR};
-  color: #fff;
+
+  .ant-card-body {
+    display: flex;
+    gap: 14px;
+    height: 100%;
+    padding: 12px 14px;
+  }
 `;
 
 const Track = styled.div`
@@ -34,7 +34,7 @@ const Track = styled.div`
   width: 14px;
   border-radius: 7px;
   overflow: hidden;
-  background: #0b0e1c;
+  background: var(--sl-fill-strong);
 `;
 
 const Fill = styled.div`
@@ -48,7 +48,7 @@ const Fill = styled.div`
 const Name = styled.div`
   font-size: 15px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--sl-text-secondary);
 `;
 
 const Value = styled.div`
@@ -65,7 +65,7 @@ const Value = styled.div`
 
 const Detail = styled.div`
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--sl-text-tertiary);
   font-variant-numeric: tabular-nums;
 `;
 
@@ -110,7 +110,7 @@ const MeterTile: React.FC<IMeterTileProps> = ({ index }) => {
       : Math.min(100, Math.max(0, ((level - low) / (high - low)) * 100));
 
   return (
-    <Tile>
+    <Tile size="small">
       <Track role="meter" aria-label={metricName(metric, weighting)}>
         <Fill style={{ height: `${fill}%`, background: color }} />
       </Track>
@@ -124,28 +124,26 @@ const MeterTile: React.FC<IMeterTileProps> = ({ index }) => {
             ? `Max ${formatDb(max.value + offset)} at ${formatClock(max.t)}`
             : 'Max –'}
         </Detail>
-        <ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}>
-          <Flex gap="small" wrap style={{ marginTop: 6 }}>
-            <Segmented<Weighting>
-              size="small"
-              options={WEIGHTINGS}
-              value={weighting}
-              onChange={(value) =>
-                dispatch(setTile({ index, tile: { weighting: value } }))
-              }
-            />
-            <Select<SplMetric>
-              size="small"
-              value={metric}
-              options={METRIC_OPTIONS}
-              onChange={(value) =>
-                dispatch(setTile({ index, tile: { metric: value } }))
-              }
-              popupMatchSelectWidth={false}
-              style={{ minWidth: 130 }}
-            />
-          </Flex>
-        </ConfigProvider>
+        <Flex gap="small" wrap style={{ marginTop: 6 }}>
+          <Segmented<Weighting>
+            size="small"
+            options={WEIGHTINGS}
+            value={weighting}
+            onChange={(value) =>
+              dispatch(setTile({ index, tile: { weighting: value } }))
+            }
+          />
+          <Select<SplMetric>
+            size="small"
+            value={metric}
+            options={METRIC_OPTIONS}
+            onChange={(value) =>
+              dispatch(setTile({ index, tile: { metric: value } }))
+            }
+            popupMatchSelectWidth={false}
+            style={{ minWidth: 130 }}
+          />
+        </Flex>
       </Flex>
     </Tile>
   );

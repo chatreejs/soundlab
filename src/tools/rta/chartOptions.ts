@@ -43,7 +43,7 @@ export const frequencyAxis = (bands: IBand[]): Highcharts.XAxisOptions => {
     gridLineColor: GRID_COLOR,
     plotLines: MINOR_TICKS.filter(inRange).map((f) => ({
       value: Math.log10(f),
-      color: '#f6f6f6',
+      color: 'var(--sl-grid-minor)',
       width: 1,
       zIndex: 0,
     })),
@@ -53,7 +53,7 @@ export const frequencyAxis = (bands: IBand[]): Highcharts.XAxisOptions => {
       },
     },
     title: { text: 'Frequency (Hz)' },
-    crosshair: { color: 'rgba(0, 0, 0, 0.06)' },
+    crosshair: { color: 'var(--sl-crosshair)' },
   };
 };
 

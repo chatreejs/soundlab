@@ -23,11 +23,62 @@ body {
   font-family: Outfit, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f5f7fa;
+  background: var(--sl-bg);
+  color: var(--sl-text);
 }
 
+/*
+ * Colors that follow the light or dark theme (data-theme, set by
+ * config/themeMode.ts). Components and chart options use these instead of
+ * fixed colors, so a theme switch needs no re-render.
+ */
 :root {
+  color-scheme: light;
   --soundlab-primary: #3a5bd9;
+  --sl-bg: #f5f7fa;
+  --sl-surface: #ffffff;
+  --sl-surface-raised: #ffffff;
+  --sl-text: #191919;
+  --sl-text-secondary: rgba(0, 0, 0, 0.55);
+  --sl-text-tertiary: rgba(0, 0, 0, 0.45);
+  --sl-text-disabled: rgba(0, 0, 0, 0.25);
+  --sl-border: #e5e8ec;
+  --sl-border-strong: #d9d9d9;
+  --sl-fill: #f5f5f5;
+  --sl-fill-strong: #e8ebf0;
+  --sl-accent-bg: #eceffd;
+  --sl-grid: #ececec;
+  --sl-grid-minor: #f6f6f6;
+  --sl-crosshair: rgba(0, 0, 0, 0.06);
+  --sl-target: #191919;
+  --sl-tolerance: rgba(25, 25, 25, 0.07);
+  --sl-zone-ok: #12a150;
+  --sl-zone-near: #c98a00;
+  --sl-zone-over: #e03131;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sl-bg: #0d0f1a;
+  --sl-surface: #161a2b;
+  --sl-surface-raised: #1d2236;
+  --sl-text: #e8e9ee;
+  --sl-text-secondary: rgba(255, 255, 255, 0.6);
+  --sl-text-tertiary: rgba(255, 255, 255, 0.45);
+  --sl-text-disabled: rgba(255, 255, 255, 0.25);
+  --sl-border: #262b40;
+  --sl-border-strong: #33395a;
+  --sl-fill: #1f2438;
+  --sl-fill-strong: #0b0e1c;
+  --sl-accent-bg: #222a52;
+  --sl-grid: #262b40;
+  --sl-grid-minor: #1b1f31;
+  --sl-crosshair: rgba(255, 255, 255, 0.08);
+  --sl-target: #e8e9ee;
+  --sl-tolerance: rgba(255, 255, 255, 0.1);
+  --sl-zone-ok: #3ddc84;
+  --sl-zone-near: #ffd43b;
+  --sl-zone-over: #ff6b6b;
 }
 
 /* Controls are tapped, not read: a tap or long press must not select their labels */

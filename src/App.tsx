@@ -8,6 +8,7 @@ import {
   Layout,
   Menu,
   Spin,
+  theme,
 } from 'antd';
 import { useState } from 'react';
 import { Provider } from 'react-redux';
@@ -15,8 +16,14 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PersistGate } from 'redux-persist/integration/react';
 import styled from 'styled-components';
 
-import { FullscreenButton } from '@components';
-import { HEADER_COLOR, persistor, PRIMARY_COLOR, store } from '@config';
+import { FullscreenButton, ThemeSwitch } from '@components';
+import {
+  HEADER_COLOR,
+  persistor,
+  PRIMARY_COLOR,
+  store,
+  useThemeMode,
+} from '@config';
 import AppRoutes from './AppRoutes';
 import { TOOLS } from './tools';
 
@@ -122,7 +129,15 @@ const AppLayout: React.FC = () => {
         <Brand to="/">
           Sound<span>Lab</span>
         </Brand>
-        <div style={{ marginLeft: 'auto' }}>
+        <div
+          style={{
+            marginLeft: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <ThemeSwitch />
           <FullscreenButton />
         </div>
       </Header>
@@ -153,7 +168,9 @@ const AppLayout: React.FC = () => {
           <Main>
             <AppRoutes />
           </Main>
-          <Footer style={{ textAlign: 'center', color: '#8c8c8c' }}>
+          <Footer
+            style={{ textAlign: 'center', color: 'var(--sl-text-tertiary)' }}
+          >
             SoundLab · Levels from a generic mic are estimates. A calibrated
             meter is the reference.
           </Footer>
@@ -163,33 +180,48 @@ const AppLayout: React.FC = () => {
   );
 };
 
-const App: React.FC = () => (
-  <ConfigProvider
-    theme={{
-      token: {
-        colorPrimary: PRIMARY_COLOR,
-        fontFamily: 'Outfit, sans-serif',
-        borderRadius: 8,
-      },
-      components: {
-        Layout: {
-          headerBg: HEADER_COLOR,
-          siderBg: HEADER_COLOR,
-          triggerBg: '#0e1226',
-          bodyBg: '#f5f7fa',
+/** Dark surfaces in the header's navy, to match index.css */
+const DARK_TOKENS = {
+  colorBgLayout: '#0d0f1a',
+  colorBgContainer: '#161a2b',
+  colorBgElevated: '#1d2236',
+  colorBorder: '#33395a',
+  colorBorderSecondary: '#262b40',
+};
+
+const App: React.FC = () => {
+  const dark = useThemeMode() === 'dark';
+  return (
+    <ConfigProvider
+      theme={{
+        algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: {
+          colorPrimary: PRIMARY_COLOR,
+          fontFamily: 'Outfit, sans-serif',
+          borderRadius: 8,
+          ...(dark ? DARK_TOKENS : {}),
         },
-        Menu: { darkItemBg: 'transparent', darkSubMenuItemBg: 'transparent' },
-      },
-    }}
-  >
-    <Provider store={store}>
-      <PersistGate loading={<Spin fullscreen />} persistor={persistor}>
-        <AntApp>
-          <AppLayout />
-        </AntApp>
-      </PersistGate>
-    </Provider>
-  </ConfigProvider>
-);
+        components: {
+          Layout: {
+            headerBg: HEADER_COLOR,
+            siderBg: HEADER_COLOR,
+            triggerBg: '#0e1226',
+            bodyBg: 'var(--sl-bg)',
+            footerBg: 'var(--sl-bg)',
+          },
+          Menu: { darkItemBg: 'transparent', darkSubMenuItemBg: 'transparent' },
+        },
+      }}
+    >
+      <Provider store={store}>
+        <PersistGate loading={<Spin fullscreen />} persistor={persistor}>
+          <AntApp>
+            <AppLayout />
+          </AntApp>
+        </PersistGate>
+      </Provider>
+    </ConfigProvider>
+  );
+};
 
 export default App;

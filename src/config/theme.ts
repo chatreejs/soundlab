@@ -17,7 +17,9 @@ export const CATEGORICAL_COLORS = [
   '#ec4647',
 ] as const;
 
-export const TEXT_SECONDARY = '#666666';
-export const GRID_COLOR = '#ececec';
+// These follow the light or dark theme through CSS variables in index.css.
+// Highcharts and CSS take them; a canvas cannot.
+export const TEXT_SECONDARY = 'var(--sl-text-secondary)';
+export const GRID_COLOR = 'var(--sl-grid)';
 export const SUCCESS_COLOR = '#00b894';
 export const WARNING_COLOR = '#f47230';
