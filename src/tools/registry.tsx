@@ -35,7 +35,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'monitor',
     name: 'RTA',
     description:
-      'Watch sound live: a real-time analyzer, a spectrogram of the last 10 seconds and an input level meter with a clip light.',
+      'See which sounds are loud and which are quiet, right now. Shows what your mic hears as a live graph from deep bass to high treble, with a picture of the last few seconds and a volume meter.',
     icon: <SoundOutlined />,
     path: MONITOR_PATH,
   },
@@ -43,7 +43,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'spl',
     name: 'SPL',
     description:
-      'Log sound level over time: Fast, Slow, peak and rolling Leq in Z, A or C, with a limit, history charts, L10/L50/L90 and CSV export.',
+      'Check how loud a place is and whether it is safe for your ears. Shows the volume in decibels as it changes, keeps a history, and warns you when it goes over your limit.',
     icon: <DashboardOutlined />,
     path: SPL_PATH,
   },
@@ -51,7 +51,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'rta',
     name: 'Calibrate Speaker',
     description:
-      'Calibrate monitor speakers: measure loudness and the frequency curve from your mic, with a signal generator, a target curve and snapshots to compare.',
+      'Make your speakers sound balanced, with no bass or treble too loud or too quiet. Plays test sounds, shows how your speakers sound at your seat, and compares that with an ideal curve. It also sets up your mic so volumes read in real decibels.',
     icon: <ControlOutlined />,
     path: CALIBRATION_TOOL_PATH,
   },
@@ -59,7 +59,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'measure',
     name: 'Measure',
     description:
-      'Measure with a sine sweep: the impulse response, the frequency response with a room or gated window, the reverb time (RT60) per octave, and the delay and polarity between speakers.',
+      "Find out what your speakers and room do to the sound. Plays a short tone that rises from low to high, records it, then shows the speakers' tone, the echoes, how long the room rings, and whether left and right are in time and wired the right way.",
     icon: <ExperimentOutlined />,
     path: MEASURE_PATH,
   },
@@ -67,7 +67,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'room',
     name: 'Room modes',
     description:
-      'Work out the bass frequencies a room boosts and cancels from its size, see where your seat sits in them, and find the Schroeder frequency.',
+      "Find out which bass notes your room will make too loud or too quiet, before you measure anything. Enter the room's size and it lists those notes and shows the best place for your seat.",
     icon: <BorderOutlined />,
     path: ROOM_PATH,
   },
@@ -75,7 +75,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'noise',
     name: 'Noise rating',
     description:
-      "Rate a room's background noise against the NC and NR curves from octave band levels, and compare it with what studios, theaters and offices aim for.",
+      'Check whether your room is quiet enough for recording, mixing or watching movies. Measures background noise such as air conditioning and traffic, and gives it a standard rating to compare with what studios aim for.',
     icon: <AudioMutedOutlined />,
     path: NOISE_PATH,
   },
@@ -83,7 +83,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'manual',
     name: 'Manual',
     description:
-      'How the app measures, in plain words: decibels, calibration, Fast, Slow and Leq, A and C weighting, the analyzer, test signals, room modes and reverb time, with formulas and example charts.',
+      'Learn how sound measurement works, in plain words. Explains decibels, loudness, bass and treble, rooms and echoes, with formulas and example charts.',
     icon: <BookOutlined />,
     path: MANUAL_PATH,
   },
