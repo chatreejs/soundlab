@@ -4,6 +4,7 @@ import { MANUAL_PATH, ManualRoutes } from './tools/manual';
 import { MEASURE_PATH, MeasureProvider, MeasureRoutes } from './tools/measure';
 import { MONITOR_PATH, MonitorRoutes } from './tools/monitor';
 import { CALIBRATION_TOOL_PATH, EngineProvider, RtaRoutes } from './tools/rta';
+import { NOISE_PATH, NoiseRoutes } from './tools/noise';
 import { ROOM_PATH, RoomRoutes } from './tools/room';
 import { SPL_PATH, SplProvider, SplRoutes } from './tools/spl';
 import Home from './views/home/Home';
@@ -24,6 +25,7 @@ const AppRoutes: React.FC = () => (
           <Route path={`${SPL_PATH}/*`} element={<SplRoutes />} />
           <Route path={`${MEASURE_PATH}/*`} element={<MeasureRoutes />} />
           <Route path={`${ROOM_PATH}/*`} element={<RoomRoutes />} />
+          <Route path={`${NOISE_PATH}/*`} element={<NoiseRoutes />} />
           <Route path={`${MANUAL_PATH}/*`} element={<ManualRoutes />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

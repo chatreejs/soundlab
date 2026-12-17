@@ -26,6 +26,12 @@ Plays a log sine sweep from 20 Hz to 20 kHz on the left, right or both speakers 
 
 Measurements stay until the page reloads, and each one downloads as a 32-bit float WAV that REW and other tools open. The delay shown includes the device's own audio delay, so it compares between measurements but isn't the distance alone.
 
+- **Delay.** Compares the speakers measured one at a time: when each arrives, how much further away it is, its level and its polarity, with the delay to set on each. Below 150 Hz compares only the bass, to line up a subwoofer with the mains.
+
+## Noise rating (`/noise-rating`)
+
+Averages the room's background noise in octave bands from 31.5 Hz to 8 kHz and rates it against the NC (ANSI S12.2) and NR (ISO R1996) curves, with the band that sets the rating, an A-weighted total and the ratings studios, theaters and offices aim for. It needs a calibrated mic.
+
 ## Room modes (`/room-modes`)
 
 From a rectangular room's length, width and height, lists the axial, tangential and oblique modes up to 300 Hz, marks axial modes within 5 % of each other, and gives the Schroeder frequency from the volume and reverb time. A chart shows the first four length modes from the front wall to the back with the seat on it, and how loud each one is at the seat.

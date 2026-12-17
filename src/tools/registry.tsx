@@ -1,4 +1,5 @@
 import {
+  AudioMutedOutlined,
   BookOutlined,
   BorderOutlined,
   ControlOutlined,
@@ -10,6 +11,7 @@ import {
 import { MANUAL_PATH } from './manual/paths';
 import { MEASURE_PATH } from './measure/paths';
 import { MONITOR_PATH } from './monitor/paths';
+import { NOISE_PATH } from './noise/paths';
 import { ROOM_PATH } from './room/paths';
 import { CALIBRATION_TOOL_PATH } from './rta/paths';
 import { SPL_PATH } from './spl/paths';
@@ -57,7 +59,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'measure',
     name: 'Measure',
     description:
-      'Measure with a sine sweep: the impulse response, the frequency response with a room or gated window, and the reverb time (RT60) per octave.',
+      'Measure with a sine sweep: the impulse response, the frequency response with a room or gated window, the reverb time (RT60) per octave, and the delay and polarity between speakers.',
     icon: <ExperimentOutlined />,
     path: MEASURE_PATH,
   },
@@ -68,6 +70,14 @@ export const TOOLS: ISoundLabTool[] = [
       'Work out the bass frequencies a room boosts and cancels from its size, see where your seat sits in them, and find the Schroeder frequency.',
     icon: <BorderOutlined />,
     path: ROOM_PATH,
+  },
+  {
+    key: 'noise',
+    name: 'Noise rating',
+    description:
+      "Rate a room's background noise against the NC and NR curves from octave band levels, and compare it with what studios, theaters and offices aim for.",
+    icon: <AudioMutedOutlined />,
+    path: NOISE_PATH,
   },
   {
     key: 'manual',

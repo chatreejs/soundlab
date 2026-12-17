@@ -7,6 +7,8 @@ import workletUrl from './recorder.worklet.ts?worker&url';
 
 /** Recording starts this long before the sweep plays */
 const LEAD_S = 0.25;
+/** The sweep starts this far ahead, so the start message reaches the worklet before recording begins */
+const START_MARGIN_S = LEAD_S + 0.1;
 /** Recording goes on this long after the sweep, for the room's decay */
 const TAIL_S = 2.5;
 /** Older measurements go when a new one would pass this many */
@@ -262,12 +264,19 @@ export class SweepMeasurer {
         resolve(recording);
       };
 
-      node.port.onmessage = (event: MessageEvent<Float32Array | null>) => {
-        if (event.data) chunks.push(event.data);
-        else finish();
+      node.port.onmessage = (
+        event: MessageEvent<Float32Array | number | null>,
+      ) => {
+        if (event.data === null) finish();
+        else if (typeof event.data === 'number') {
+          chunks.push(new Float32Array(event.data));
+        } else chunks.push(event.data);
       };
-      node.port.postMessage(total);
-      player.start(context.currentTime + LEAD_S);
+      // Start on whole frames, far enough ahead for the message to arrive
+      const play = Math.ceil((context.currentTime + START_MARGIN_S) * rate);
+      const lead = Math.round(LEAD_S * rate);
+      node.port.postMessage({ from: play - lead, count: total });
+      player.start(play / rate);
     });
   }
 }

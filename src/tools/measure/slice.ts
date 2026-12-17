@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import type { SignalChannel } from '../rta/dsp/signals';
+import type { AlignBand } from './dsp/alignment';
 
 export type ImpulseScale = 'linear' | 'db';
 /** A studio reference curve on the frequency response, from the RTA's target presets */
@@ -20,6 +21,8 @@ export interface IMeasureState {
   /** The impulse view */
   scale: ImpulseScale;
   spanMs: number;
+  /** The delay page compares the full range or the bass */
+  alignBand: AlignBand;
 }
 
 export const initialMeasureState: IMeasureState = {
@@ -32,6 +35,7 @@ export const initialMeasureState: IMeasureState = {
   tolerance: 3,
   scale: 'db',
   spanMs: 500,
+  alignBand: 'full',
 };
 
 const measureSlice = createSlice({

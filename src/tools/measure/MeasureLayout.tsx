@@ -1,4 +1,5 @@
 import {
+  AimOutlined,
   ExperimentOutlined,
   FieldTimeOutlined,
   LineChartOutlined,
@@ -21,6 +22,7 @@ const PAGES: IToolPage[] = [
     icon: <ThunderboltOutlined />,
   },
   { key: measurePath('rt60'), label: 'RT60', icon: <FieldTimeOutlined /> },
+  { key: measurePath('delay'), label: 'Delay', icon: <AimOutlined /> },
 ];
 
 /** The sweep and the measurements beside every page of the tool */
