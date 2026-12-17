@@ -55,6 +55,8 @@ body {
   --sl-zone-ok: #12a150;
   --sl-zone-near: #c98a00;
   --sl-zone-over: #e03131;
+  /* The outline of every level meter's bar */
+  --sl-meter-border: #8c8c8c;
 }
 
 :root[data-theme='dark'] {
@@ -79,6 +81,7 @@ body {
   --sl-zone-ok: #3ddc84;
   --sl-zone-near: #ffd43b;
   --sl-zone-over: #ff6b6b;
+  --sl-meter-border: #8c8c8c;
 }
 
 /* A tap or long press on a control must not select its label */

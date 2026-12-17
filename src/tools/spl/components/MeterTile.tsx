@@ -15,7 +15,7 @@ import {
 import { formatClock } from '../format';
 import { useSplState } from '../hooks';
 import { setTile } from '../slice';
-import { zoneColor } from '../zones';
+import { NEAR_LIMIT_DB, ZONE_COLORS, zoneColor } from '../zones';
 
 const Tile = styled(Card)`
   height: 100%;
@@ -31,18 +31,24 @@ const Tile = styled(Card)`
 const Track = styled.div`
   position: relative;
   flex-shrink: 0;
-  width: 14px;
+  width: 16px;
   border-radius: 2px;
+  border: 1px solid var(--sl-meter-border);
   overflow: hidden;
   background: var(--sl-fill-strong);
 `;
 
-const Fill = styled.div`
+/** The zone colors, faint for the empty part of the bar and full for the level */
+const Zones = styled.div`
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  transition: height 120ms linear;
+  inset: 0;
+  transition: clip-path 120ms linear;
+`;
+
+/** A line every 2 dB and a stronger one every 10 dB, in the card's color */
+const Grid = styled.div`
+  position: absolute;
+  inset: 0;
 `;
 
 const Name = styled.div`
@@ -78,6 +84,27 @@ const BAR_BELOW_LIMIT = 60;
 const BAR_ABOVE_LIMIT = 10;
 /** The bar's span for uncalibrated dBFS */
 const BAR_DBFS = [-90, 0] as const;
+/**
+ * Where an uncalibrated bar turns yellow and red, in dBFS, as on the input
+ * meter. A limit in dB SPL says nothing about dBFS.
+ */
+const DBFS_NEAR = -18;
+const DBFS_OVER = -6;
+const GRID_DB = 2;
+const MAJOR_GRID_DB = 10;
+
+/** A vertical gradient with hard edges where the zones change */
+const zoneGradient = (near: number, over: number): string =>
+  `linear-gradient(to top,
+    ${ZONE_COLORS.ok} 0% ${near}%,
+    ${ZONE_COLORS.near} ${near}% ${over}%,
+    ${ZONE_COLORS.over} ${over}% 100%)`;
+
+/** Horizontal lines `step` percent apart, counted from the bottom */
+const lines = (step: number, width: number): string =>
+  `repeating-linear-gradient(to top,
+    transparent 0 calc(${step}% - ${width}px),
+    var(--sl-surface) calc(${step}% - ${width}px) ${step}%)`;
 
 interface IMeterTileProps {
   index: number;
@@ -104,15 +131,28 @@ const MeterTile: React.FC<IMeterTileProps> = ({ index }) => {
   const [low, high] = calibrated
     ? [limit - BAR_BELOW_LIMIT, limit + BAR_ABOVE_LIMIT]
     : BAR_DBFS;
-  const fill =
-    level === null
-      ? 0
-      : Math.min(100, Math.max(0, ((level - low) / (high - low)) * 100));
+  const span = high - low;
+  const at = (db: number) =>
+    Math.min(100, Math.max(0, ((db - low) / span) * 100));
+  const fill = level === null ? 0 : at(level);
+  const zones = calibrated
+    ? zoneGradient(at(limit - NEAR_LIMIT_DB), at(limit))
+    : zoneGradient(at(DBFS_NEAR), at(DBFS_OVER));
+  // Both spans are whole 10 dB steps, so a strong line falls on the limit
+  // (or on 0 dBFS)
+  const grid = `${lines((MAJOR_GRID_DB / span) * 100, 2)}, ${lines(
+    (GRID_DB / span) * 100,
+    1,
+  )}`;
 
   return (
     <Tile size="small">
       <Track role="meter" aria-label={metricName(metric, weighting)}>
-        <Fill style={{ height: `${fill}%`, background: color }} />
+        <Zones style={{ background: zones, opacity: 0.2 }} />
+        <Zones
+          style={{ background: zones, clipPath: `inset(${100 - fill}% 0 0 0)` }}
+        />
+        <Grid style={{ background: grid }} />
       </Track>
       <Flex vertical gap={4} style={{ flex: 1, minWidth: 0 }}>
         <Name>

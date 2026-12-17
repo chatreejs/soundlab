@@ -65,6 +65,7 @@ const Track = styled.div<IOrientation>`
   position: relative;
   overflow: hidden;
   border-radius: 3px;
+  border: 1px solid var(--sl-meter-border);
   background: ${TRACK_COLOR};
   ${({ $vertical }) =>
     $vertical
