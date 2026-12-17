@@ -28,7 +28,7 @@ The mic feeds an `AnalyserNode` with smoothing, echo cancellation, noise suppres
 
 ```bash
 bun install
-bun run start        # dev server on localhost:3000/soundlab/
+bun run start        # dev server on port 3000
 bun run build        # tsc and vite build into build/
 bun run lint         # eslint and tsc
 bun run test         # vitest (not `bun test`)
@@ -37,17 +37,11 @@ bun run format:write
 
 Browsers allow the microphone only on a secure origin. `localhost` counts as one. To use a phone on your LAN, serve the app over HTTPS.
 
-## Docker and deploy
+## Docker
 
 ```bash
 docker build -t soundlab .
 docker run --rm -p 8080:80 soundlab
 ```
-
-The image builds the app with Bun and serves `build/` from nginx (`config/nginx/nginx.conf`). The app has no runtime config.
-
-Vite builds the app with base `/soundlab/`, and the router uses the same base. Dev runs it at https://beta.apps.chatree.dev/soundlab/ behind Traefik, which strips the `/soundlab` prefix before nginx. The container on its own serves the files at `/`, so the pages load only behind a proxy that strips the prefix.
-
-`ci/Jenkinsfile` runs as a Jenkins multibranch pipeline. A pull request runs lint and tests, builds the image and scans it with Trivy. A build of `main` also runs SonarQube, pushes `chatreejs/soundlab:<version>-<commit>` to Docker Hub and deploys it to dev. It then waits for someone to click Promote and deploys the same image to prod.
 
 Highcharts is free for personal and non-commercial use. Other uses need a [license](https://shop.highcharts.com/).
