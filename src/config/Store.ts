@@ -19,6 +19,7 @@ import { RESOLUTIONS } from '../tools/rta/dsp/bands';
 import { toBaseLevels } from '../tools/rta/levels';
 import type { IRtaState } from '../tools/rta/interfaces';
 import rtaReducer from '../tools/rta/slice';
+import splReducer from '../tools/spl/slice';
 
 const migrations: MigrationManifest = {
   /**
@@ -54,6 +55,7 @@ const persistConfig = {
 // and the default reconciler keeps the tool's initial state.
 const rootReducer = combineReducers({
   rta: rtaReducer,
+  spl: splReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

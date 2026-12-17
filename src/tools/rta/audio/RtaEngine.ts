@@ -45,6 +45,16 @@ export interface IFrame {
 
 type Listener<T> = (value: T) => void;
 
+/**
+ * Something else that listens to the mic, such as the SPL meter. It is called
+ * with the mic's source node each time the mic starts, and returns what to do
+ * when the mic stops.
+ */
+export type InputTap = (
+  context: AudioContext,
+  source: MediaStreamAudioSourceNode,
+) => () => void;
+
 /** How often the engine sends a new frame to listeners */
 const EMIT_INTERVAL_MS = 50;
 const CLIP_LEVEL = 0.98;
@@ -104,6 +114,8 @@ export class RtaEngine {
     noise: false,
   };
   private frameListeners = new Set<Listener<IFrame>>();
+  private inputTaps = new Set<InputTap>();
+  private tapCleanups = new Map<InputTap, () => void>();
   private statusListeners = new Set<() => void>();
   private lastFrame: IFrame | null = null;
 
@@ -133,6 +145,22 @@ export class RtaEngine {
   subscribe = (listener: Listener<IFrame>): (() => void) => {
     this.frameListeners.add(listener);
     return () => this.frameListeners.delete(listener);
+  };
+
+  /**
+   * Connects `tap` to the mic now if it is on, and each time it starts.
+   * Returns a function that disconnects it.
+   */
+  addInputTap = (tap: InputTap): (() => void) => {
+    this.inputTaps.add(tap);
+    if (this.context && this.source) {
+      this.tapCleanups.set(tap, tap(this.context, this.source));
+    }
+    return () => {
+      this.inputTaps.delete(tap);
+      this.tapCleanups.get(tap)?.();
+      this.tapCleanups.delete(tap);
+    };
   };
 
   /** The latest averaged frame, or null before the first one */
@@ -172,6 +200,9 @@ export class RtaEngine {
       this.configureAnalyser();
       this.lastTime = 0;
       this.frameId = requestAnimationFrame(this.tick);
+      for (const tap of this.inputTaps) {
+        this.tapCleanups.set(tap, tap(context, this.source));
+      }
       this.setStatus({
         mic: 'running',
         sampleRate: context.sampleRate,
@@ -190,6 +221,8 @@ export class RtaEngine {
 
   private stopMic(): void {
     cancelAnimationFrame(this.frameId);
+    this.tapCleanups.forEach((cleanup) => cleanup());
+    this.tapCleanups.clear();
     this.source?.disconnect();
     this.stream?.getTracks().forEach((track) => track.stop());
     this.source = null;

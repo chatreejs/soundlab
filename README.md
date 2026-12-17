@@ -2,13 +2,19 @@
 
 Audio measurement tools in the browser, built with React 19, TypeScript, Vite, Ant Design 5, Redux Toolkit with `redux-persist`, and Highcharts. Audio never leaves your machine, and the app keeps its settings in localStorage.
 
-The two tools share one audio engine, so the mic and the pink noise keep running when you switch between them.
+The tools share one audio engine, so the mic and the pink noise keep running when you switch between them.
 
 ## RTA monitor (`/rta`)
 
 This page shows the real-time analyzer without a target or snapshots. Under it, a spectrogram shows the last 10 seconds on the same frequency scale. On the right are the sound level (Z, A or C weighted) and a vertical input meter in dBFS with RMS, peak hold and a clip light that stays on until you click it.
 
 The spectrogram colors follow the RTA's level range. Its time detail depends on the FFT size, and 8k is the sharpest.
+
+## SPL meter (`/spl`)
+
+A sound level meter that logs while the mic is on, on any page. Three tiles each show one metric in Z, A or C weighting: Fast, Slow, peak, or a rolling Leq over 1, 5, 10, 15 or 60 minutes or since the reset. Each tile shows the metric's max and when it happened, and turns yellow within 3 dB of the limit and red above it. Under the tiles, one chart shows the rolling Leq against the limit and another shows each second's peak, Fast max and Leq. Below them are LFmax, L10, L50, L90 and Leq over the chosen time range. The log keeps a day, and CSV export writes every second for all three weightings.
+
+An audio worklet filters every sample through digital A and C weighting filters (IEC 61672, in `spl/dsp/weightingFilter.ts`) and keeps Fast (125 ms) and Slow (1 s) exponential averages. Levels read in dB SPL once the mic is calibrated on the Monitor calibration page.
 
 ## Monitor calibration (`/monitor-calibration`)
 

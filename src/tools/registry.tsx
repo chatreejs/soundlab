@@ -1,7 +1,12 @@
-import { ControlOutlined, SoundOutlined } from '@ant-design/icons';
+import {
+  ControlOutlined,
+  DashboardOutlined,
+  SoundOutlined,
+} from '@ant-design/icons';
 
 import { MONITOR_PATH } from './monitor/paths';
 import { CALIBRATION_TOOL_PATH } from './rta/paths';
+import { SPL_PATH } from './spl/paths';
 
 export interface ISoundLabTool {
   key: string;
@@ -25,6 +30,14 @@ export const TOOLS: ISoundLabTool[] = [
       'Watch sound live: a real-time analyzer, a spectrogram of the last 10 seconds and an input level meter with a clip light.',
     icon: <SoundOutlined />,
     path: MONITOR_PATH,
+  },
+  {
+    key: 'spl',
+    name: 'SPL meter',
+    description:
+      'Log sound level over time: Fast, Slow, peak and rolling Leq in Z, A or C, with a limit, history charts, L10/L50/L90 and CSV export.',
+    icon: <DashboardOutlined />,
+    path: SPL_PATH,
   },
   {
     key: 'rta',
