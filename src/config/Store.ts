@@ -1,0 +1,75 @@
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import {
+  createMigrate,
+  FLUSH,
+  PAUSE,
+  PERSIST,
+  persistReducer,
+  persistStore,
+  PURGE,
+  REGISTER,
+  REHYDRATE,
+} from 'redux-persist';
+import type { MigrationManifest, PersistedState } from 'redux-persist';
+import storage from 'redux-persist/es/storage';
+
+// Import the slice file, not the tool's index. The index pulls in views that
+// import @config, which would make an import cycle.
+import { RESOLUTIONS } from '../tools/rta/dsp/bands';
+import { toBaseLevels } from '../tools/rta/levels';
+import type { IRtaState } from '../tools/rta/interfaces';
+import rtaReducer from '../tools/rta/slice';
+
+const migrations: MigrationManifest = {
+  /**
+   * Version 2 briefly stored 1/96-octave snapshots and allowed a 1/96
+   * resolution; version 3 is back to 1/48. Snapshots of either size come out
+   * at 1/48, and a 1/96 resolution becomes 1/48.
+   */
+  3: (state) => {
+    const rta = (state as { rta?: IRtaState } | undefined)?.rta;
+    if (!state || !rta) return state;
+    const snapshots = (rta.snapshots ?? []).flatMap((snapshot) => {
+      const levels = toBaseLevels(snapshot.levels);
+      return levels ? [{ ...snapshot, levels }] : [];
+    });
+    const analyzer = rta.analyzer && {
+      ...rta.analyzer,
+      resolution: RESOLUTIONS.includes(rta.analyzer.resolution)
+        ? rta.analyzer.resolution
+        : 48,
+    };
+    return { ...state, rta: { ...rta, analyzer, snapshots } } as PersistedState;
+  },
+};
+
+const persistConfig = {
+  key: 'soundlab-store',
+  version: 3,
+  storage,
+  migrate: createMigrate(migrations, { debug: false }),
+};
+
+// One key per tool. A store saved before a tool existed has no key for it,
+// and the default reconciler keeps the tool's initial state.
+const rootReducer = combineReducers({
+  rta: rtaReducer,
+});
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+export const store = configureStore({
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    }),
+  devTools: import.meta.env.DEV,
+});
+
+export const persistor = persistStore(store);
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

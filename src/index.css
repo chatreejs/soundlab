@@ -1,0 +1,24 @@
+*,
+:after,
+:before {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-size: 14px;
+  font-family: Outfit, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #f5f7fa;
+}
+
+:root {
+  --soundlab-primary: #3a5bd9;
+}
