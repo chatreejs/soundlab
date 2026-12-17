@@ -3,6 +3,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { SignalChannel } from '../rta/dsp/signals';
 
 export type ImpulseScale = 'linear' | 'db';
+/** A studio reference curve on the frequency response, from the RTA's target presets */
+export type ReferenceCurve = 'off' | 'flat' | 'studio' | 'house';
 
 export interface IMeasureState {
   /** The sweep */
@@ -12,6 +14,9 @@ export interface IMeasureState {
   /** The frequency response */
   windowMs: number;
   smoothing: number;
+  reference: ReferenceCurve;
+  /** ± dB around the reference */
+  tolerance: number;
   /** The impulse view */
   scale: ImpulseScale;
   spanMs: number;
@@ -23,6 +28,8 @@ export const initialMeasureState: IMeasureState = {
   level: -18,
   windowMs: 500,
   smoothing: 6,
+  reference: 'studio',
+  tolerance: 3,
   scale: 'db',
   spanMs: 500,
 };

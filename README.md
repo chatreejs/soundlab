@@ -20,9 +20,9 @@ An audio worklet filters every sample through digital A and C weighting filters 
 
 Plays a log sine sweep from 20 Hz to 20 kHz on the left, right or both speakers while it records the mic, then divides the recording's spectrum by the sweep's to get the impulse response. Three pages show what follows from it:
 
-- **Response.** The frequency response with a 500, 100 or 20 ms window, or a 5 ms gated window that shows the speaker without the room above 200 Hz, smoothed from none to 1 octave.
+- **Response.** The frequency response with a 500, 100 or 20 ms window, or a 5 ms gated window that shows the speaker without the room above 200 Hz, smoothed from none to 1 octave. A studio reference (flat, studio tilt or house curve, as on the RTA's target) with a ±1 to ±6 dB band sits on the first curve, and a table gives each measurement's share within the band and its RMS difference.
 - **Impulse.** The impulse responses on one time scale, in dB or linear, so arrival times and reflections compare.
-- **RT60.** EDT, T20 and T30 per octave from 63 Hz to 8 kHz, from Schroeder decay curves. A time needs the decay 10 dB clear of the noise below its fit, as ISO 3382 asks. The mid-band value can go to the room mode calculator.
+- **RT60.** EDT, T20 and T30 per octave from 63 Hz to 8 kHz, from Schroeder decay curves. A time needs the decay 10 dB clear of the noise below its fit, as ISO 3382 asks. The mid-band value can go to the room mode calculator. A shaded band shows the ITU-R BS.1116 / EBU Tech 3276 studio range for the room size set in Room modes.
 
 Measurements stay until the page reloads, and each one downloads as a 32-bit float WAV that REW and other tools open. The delay shown includes the device's own audio delay, so it compares between measurements but isn't the distance alone.
 

@@ -13,13 +13,18 @@ import {
 } from 'antd';
 import HighchartsReact from 'highcharts-react-official';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { CATEGORICAL_COLORS } from '@config';
 import { Highcharts } from '@components';
 
 import { useAppDispatch } from '../../rta/hooks';
+import { useRoomState } from '../../room/hooks';
+import { ROOM_PATH } from '../../room/paths';
 import { setRoom } from '../../room/slice';
+import { TOLERANCE_COLOR } from '../../rta/colors';
 import { useMeasureState } from '../audio/measureContext';
+import { studioReverbRange, studioReverbTime } from '../dsp/reference';
 import { IBandDecay, reverbTimes } from '../dsp/reverb';
 import { memoByResponse } from './measured';
 
@@ -67,6 +72,9 @@ const Rt60View: React.FC = () => {
     : NO_BANDS;
   const band = bands.find((b) => b.label === bandLabel) ?? bands[0];
   const mid = midTime(bands);
+  const room = useRoomState();
+  const volume = room.length * room.width * room.height;
+  const tm = studioReverbTime(volume);
 
   const timeOptions = useMemo<Highcharts.Options>(
     () => ({
@@ -82,6 +90,38 @@ const Rt60View: React.FC = () => {
         column: { animation: false, borderWidth: 0, groupPadding: 0.15 },
       },
       series: [
+        {
+          type: 'arearange',
+          name: 'Studio range',
+          color: TOLERANCE_COLOR,
+          fillColor: TOLERANCE_COLOR,
+          lineWidth: 0,
+          enableMouseTracking: false,
+          pointPlacement: 'on',
+          zIndex: 0,
+          // One step per band, wide enough to sit behind its three columns
+          data: bands.flatMap((b, i) => {
+            const { low, high } = studioReverbRange(b.center ?? 1000, tm);
+            return [
+              [i - 0.45, low, high],
+              [i + 0.45, low, high],
+            ];
+          }),
+        },
+        {
+          type: 'line',
+          name: `Studio ${tm.toFixed(2)} s`,
+          color: 'var(--sl-text-secondary)',
+          dashStyle: 'Dash',
+          lineWidth: 1.5,
+          marker: { enabled: false },
+          enableMouseTracking: false,
+          zIndex: 3,
+          data: bands.flatMap((_, i) => [
+            [i - 0.45, tm],
+            [i + 0.45, tm],
+          ]),
+        },
         {
           type: 'column',
           name: 'EDT',
@@ -102,7 +142,7 @@ const Rt60View: React.FC = () => {
         },
       ],
     }),
-    [bands],
+    [bands, tm],
   );
 
   const decayOptions = useMemo<Highcharts.Options>(() => {
@@ -241,9 +281,13 @@ const Rt60View: React.FC = () => {
               ear notices most.
             </Paragraph>
             <Paragraph>
-              A treated studio control room is about 0.2 to 0.3 s. A furnished
-              living room is about 0.4 to 0.6 s. Bass bands often run longer;
-              bass traps bring them down.
+              The shaded band is the studio reference from ITU-R BS.1116 and EBU
+              Tech 3276: a mean reverb time of 0.25 × ∛(V / 100 m³) s, within
+              ±0.05 s from 200 Hz to 4 kHz. It allows up to 0.3 s more at 63 Hz,
+              because bass is hard to absorb, and 0.1 s less at 8 kHz. For the{' '}
+              {volume.toFixed(0)} m³ room set in{' '}
+              <Link to={ROOM_PATH}>Room modes</Link>, that is {tm.toFixed(2)} s.
+              A furnished living room is about 0.4 to 0.6 s.
             </Paragraph>
             <Paragraph style={{ marginBottom: 0 }}>
               A dash means the fade didn&apos;t rise far enough above the noise:
