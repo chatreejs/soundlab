@@ -10,7 +10,17 @@ const { Text } = Typography;
 
 /** The meter spans this many dB below full scale */
 const METER_MIN = -60;
-const TICKS = [-60, -48, -36, -24, -18, -12, -6, 0];
+/**
+ * Like a mixer's meter, the top 36 dB take most of the length, where levels
+ * are set; below that the scale is squeezed.
+ */
+const SCALE: [db: number, at: number][] = [
+  [METER_MIN, 0],
+  [-36, 20],
+  [0, 100],
+];
+const MAJOR_TICKS = [0, -6, -12, -18, -24, -30, -36, -48, -60];
+const MINOR_TICKS = [-3, -9, -15, -21, -27, -33, -42, -54];
 /** Where the green zone ends and the red one starts */
 const YELLOW_FROM = -18;
 const RED_FROM = -6;
@@ -23,8 +33,14 @@ const TRACK_COLOR = '#1f2330';
 const SEGMENT = `${100 / 40}%`;
 
 /** How far along the meter a level sits, from 0 to 100 */
-const position = (db: number): number =>
-  Math.min(100, Math.max(0, ((db - METER_MIN) / -METER_MIN) * 100));
+const position = (db: number): number => {
+  if (!(db > METER_MIN)) return 0;
+  if (db >= 0) return 100;
+  const i = SCALE.findIndex(([edge]) => db < edge);
+  const [db0, at0] = SCALE[i - 1];
+  const [db1, at1] = SCALE[i];
+  return at0 + ((db - db0) / (db1 - db0)) * (at1 - at0);
+};
 
 const zones = (direction: string) => `linear-gradient(${direction},
   #00b894 0%, #00b894 ${position(YELLOW_FROM)}%,
@@ -100,52 +116,72 @@ const HoldMarker = styled.div<IOrientation>`
         `}
 `;
 
+/** The scale beside a vertical bar, and the gap that centers the bar */
+const SCALE_WIDTH = 40;
+
 const Scale = styled.div<IOrientation>`
   position: relative;
+  flex-shrink: 0;
   font-size: 11px;
   color: var(--sl-text-tertiary);
   font-variant-numeric: tabular-nums;
   ${({ $vertical }) =>
     $vertical
       ? css`
-          width: 44px;
+          width: ${SCALE_WIDTH}px;
           height: 100%;
         `
       : css`
-          height: 16px;
+          height: 20px;
         `}
 `;
 
-const Tick = styled.span<IOrientation>`
+/** A tick mark: a dash beside a vertical bar, a stroke under a horizontal one */
+const Mark = styled.div<IOrientation & { $major: boolean }>`
   position: absolute;
-  white-space: nowrap;
-  ${({ $vertical }) =>
+  background: currentColor;
+  opacity: ${({ $major }) => ($major ? 0.9 : 0.6)};
+  ${({ $vertical, $major }) =>
     $vertical
       ? css`
-          left: 6px;
+          left: 3px;
+          width: ${$major ? 6 : 3}px;
+          height: 1px;
           transform: translateY(50%);
-          &:first-child {
-            transform: none;
-          }
-          &:last-child {
-            transform: translateY(100%);
-          }
         `
       : css`
           top: 2px;
+          width: 1px;
+          height: ${$major ? 5 : 3}px;
+        `}
+`;
+
+const Label = styled.span<IOrientation>`
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+  ${({ $vertical }) =>
+    $vertical
+      ? css`
+          left: 13px;
+          transform: translateY(50%);
+        `
+      : css`
+          top: 8px;
           transform: translateX(-50%);
-          &:first-child {
-            transform: none;
-          }
-          &:last-child {
+          &:first-of-type {
             transform: translateX(-100%);
+          }
+          &:last-of-type {
+            transform: none;
           }
         `}
 `;
 
-const Readout = styled.div`
+const Readout = styled.div<{ $center?: boolean }>`
   min-width: 92px;
   line-height: 1.2;
+  text-align: ${({ $center }) => ($center ? 'center' : 'left')};
 `;
 
 const Value = styled.span`
@@ -267,23 +303,28 @@ const LevelMeter: React.FC<ILevelMeterProps> = ({ vertical = false }) => {
     </Track>
   );
 
+  const at = (db: number) => ({
+    [vertical ? 'bottom' : 'left']: `${position(db)}%`,
+  });
   const scale = (
-    <Scale $vertical={vertical}>
-      {TICKS.map((db) => (
-        <Tick
-          key={db}
-          $vertical={vertical}
-          style={{ [vertical ? 'bottom' : 'left']: `${position(db)}%` }}
-        >
+    <Scale $vertical={vertical} aria-hidden>
+      {MINOR_TICKS.map((db) => (
+        <Mark key={db} $vertical={vertical} $major={false} style={at(db)} />
+      ))}
+      {MAJOR_TICKS.map((db) => (
+        <Mark key={db} $vertical={vertical} $major style={at(db)} />
+      ))}
+      {MAJOR_TICKS.map((db) => (
+        <Label key={db} $vertical={vertical} style={at(db)}>
           {formatDb(db, 0)}
-        </Tick>
+        </Label>
       ))}
     </Scale>
   );
 
   const readouts = (
     <>
-      <Readout>
+      <Readout $center={vertical}>
         <Text type="secondary" style={{ fontSize: 12 }}>
           RMS
         </Text>
@@ -291,7 +332,7 @@ const LevelMeter: React.FC<ILevelMeterProps> = ({ vertical = false }) => {
           <Value ref={rmsText}>–</Value> <Text type="secondary">dBFS</Text>
         </div>
       </Readout>
-      <Readout>
+      <Readout $center={vertical}>
         <Text type="secondary" style={{ fontSize: 12 }}>
           Peak hold
         </Text>
@@ -306,7 +347,7 @@ const LevelMeter: React.FC<ILevelMeterProps> = ({ vertical = false }) => {
     <Tooltip
       title={
         clip
-          ? 'The input reached full scale. Turn down the noise or the mic gain, then click to clear.'
+          ? 'The input reached full scale. Turn down the signal or the mic gain, then click to clear.'
           : 'Lights when the input reaches full scale, and stays on until clicked'
       }
     >
@@ -326,7 +367,9 @@ const LevelMeter: React.FC<ILevelMeterProps> = ({ vertical = false }) => {
     return (
       <Flex vertical align="center" gap="middle" style={{ height: '100%' }}>
         {clipLight}
+        {/* A gap as wide as the scale keeps the bar in the middle */}
         <Flex style={{ flex: 1, minHeight: 120 }}>
+          <div style={{ width: SCALE_WIDTH, flexShrink: 0 }} />
           {bar}
           {scale}
         </Flex>

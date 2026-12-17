@@ -32,7 +32,7 @@ const Track = styled.div`
   position: relative;
   flex-shrink: 0;
   width: 14px;
-  border-radius: 7px;
+  border-radius: 2px;
   overflow: hidden;
   background: var(--sl-fill-strong);
 `;
