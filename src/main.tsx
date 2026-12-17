@@ -9,8 +9,9 @@ import App from './App';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  // Routes start after the base path from vite.config.ts
-  <BrowserRouter basename={import.meta.env.BASE_URL}>
+  // Routes start after the base path from vite.config.ts. The basename drops
+  // the trailing slash, so both /soundlab and /soundlab/ match.
+  <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
     <App />
   </BrowserRouter>,
 );
