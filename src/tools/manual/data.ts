@@ -2,6 +2,11 @@
  * The numbers behind the manual's example charts. They come from the same
  * formulas the app measures with, so the charts match what the app does.
  */
+import { decayOf } from '../measure/dsp/reverb';
+import {
+  modePressure,
+  SPEED_OF_SOUND as ROOM_SPEED,
+} from '../room/dsp/roomModes';
 import { bandsFor } from '../rta/dsp/bands';
 import { sweepFrequency } from '../rta/dsp/signals';
 import { targetShape, TARGET_PRESETS } from '../rta/dsp/target';
@@ -262,4 +267,55 @@ export const combExample = (
     separate: frequencies.map((f) => [f, 10 * Math.log10(2)]),
     firstNotch: 1 / (2 * delay),
   };
+};
+
+/** The first three length modes' pressure along a 5 m room */
+export const lengthModes = (length = 5): { name: string; data: Point[] }[] =>
+  [1, 2, 3].map((n) => ({
+    name: `${((n * ROOM_SPEED) / (2 * length)).toFixed(0)} Hz`,
+    data: Array.from({ length: 101 }, (_, i) => {
+      const x = (i / 100) * length;
+      return [x, modePressure(n, x, length)];
+    }),
+  }));
+
+/** A fixed random sequence, so the example charts never change */
+const seeded = (seed: number) => () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return (seed / 2 ** 32) * 2 - 1;
+};
+
+/**
+ * A made-up impulse response in dB, one point per 0.25 ms over 200 ms. It has
+ * the direct sound, two reflections and a room decay of 0.4 s.
+ */
+export const impulseExample = (): Point[] => {
+  const random = seeded(3);
+  const step = 0.25;
+  return Array.from({ length: 801 }, (_, i) => {
+    const ms = i * step;
+    // The room's decay builds up after the first millisecond
+    const diffuse = random() * 0.02 * 10 ** ((-3 * ms) / 400);
+    let level = ms < 1 ? diffuse * 0.05 : diffuse;
+    if (ms === 0) level = 1;
+    if (ms === 4) level = 0.5;
+    if (ms === 9) level = 0.35;
+    return [ms, Math.max(-80, 20 * Math.log10(Math.abs(level) || 1e-6))];
+  });
+};
+
+/** Decaying noise with a reverb time of 0.5 s, its decay curve and T30 */
+export const decayExample = (): { edc: Point[]; t30: number | null } => {
+  const rate = 8000;
+  const random = seeded(5);
+  const signal = Float64Array.from({ length: rate * 2 }, (_, i) => {
+    const t = i / rate;
+    return random() * 10 ** ((-3 * t) / 0.5) + random() * 1e-4;
+  });
+  const { edc, t30 } = decayOf(signal, rate);
+  const points: Point[] = [];
+  for (let i = 0; i < edc.length && edc[i] > -60; i += 40) {
+    points.push([i / rate, edc[i]]);
+  }
+  return { edc: points, t30 };
 };

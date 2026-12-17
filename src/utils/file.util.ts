@@ -1,6 +1,6 @@
-/** Saves text as a file through the browser's download */
+/** Saves text or binary data as a file through the browser's download */
 export const downloadFile = (
-  content: string,
+  content: BlobPart,
   fileName: string,
   type: string,
 ): void => {

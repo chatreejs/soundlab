@@ -24,3 +24,9 @@ export const FREQUENCY_SECTIONS = [
   { id: 'target', title: 'Target curves and the target error' },
   { id: 'generic-mic', title: 'What a generic mic can and cannot do' },
 ];
+
+export const ROOM_SECTIONS = [
+  { id: 'room-modes', title: 'Room modes' },
+  { id: 'impulse-response', title: 'The impulse response' },
+  { id: 'reverb-time', title: 'Reverb time (RT60)' },
+];

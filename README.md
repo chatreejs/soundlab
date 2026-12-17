@@ -4,23 +4,37 @@ Audio measurement tools in the browser, built with React 19, TypeScript, Vite, A
 
 The tools share one audio engine, so the mic and the signal generator keep running when you switch between them.
 
-## RTA monitor (`/rta`)
+## RTA (`/rta`)
 
 This page shows the real-time analyzer without a target or snapshots. Under it, a spectrogram shows the last 10 seconds on the same frequency scale. On the right are the sound level (Z, A or C weighted) and a vertical input meter in dBFS, with a mixer-style scale that gives the top 36 dB most of its length, RMS, peak hold and a clip light that stays on until you click it.
 
 The spectrogram colors follow the RTA's level range. Its time detail depends on the FFT size, and 8k is the sharpest.
 
-## SPL meter (`/spl`)
+## SPL (`/spl`)
 
 A sound level meter that logs while the mic is on, on any page. Three tiles each show one metric in Z, A or C weighting: Fast, Slow, peak, or a rolling Leq over 1, 5, 10, 15 or 60 minutes or since the reset. Each tile shows the metric's max and when it happened, and turns yellow within 3 dB of the limit and red above it. Under the tiles, one chart shows the rolling Leq against the limit and another shows each second's peak, Fast max and Leq. Below them are LFmax, L10, L50, L90 and Leq over the chosen time range. The log keeps a day, and CSV export writes every second for all three weightings.
 
 An audio worklet filters every sample through digital A and C weighting filters (IEC 61672, in `spl/dsp/weightingFilter.ts`) and keeps Fast (125 ms) and Slow (1 s) exponential averages. Levels read in dB SPL once the mic is calibrated on the Monitor calibration page.
 
+## Measure (`/measure`)
+
+Plays a log sine sweep from 20 Hz to 20 kHz on the left, right or both speakers while it records the mic, then divides the recording's spectrum by the sweep's to get the impulse response. Three pages show what follows from it:
+
+- **Response.** The frequency response with a 500, 100 or 20 ms window, or a 5 ms gated window that shows the speaker without the room above 200 Hz, smoothed from none to 1 octave.
+- **Impulse.** The impulse responses on one time scale, in dB or linear, so arrival times and reflections compare.
+- **RT60.** EDT, T20 and T30 per octave from 63 Hz to 8 kHz, from Schroeder decay curves. A time needs the decay 10 dB clear of the noise below its fit, as ISO 3382 asks. The mid-band value can go to the room mode calculator.
+
+Measurements stay until the page reloads, and each one downloads as a 32-bit float WAV that REW and other tools open. The delay shown includes the device's own audio delay, so it compares between measurements but isn't the distance alone.
+
+## Room modes (`/room-modes`)
+
+From a rectangular room's length, width and height, lists the axial, tangential and oblique modes up to 300 Hz, marks axial modes within 5 % of each other, and gives the Schroeder frequency from the volume and reverb time. A chart shows the first four length modes from the front wall to the back with the seat on it, and how loud each one is at the seat.
+
 ## Manual (`/manual`)
 
-A guide for people who aren't sound engineers. It covers decibels, adding levels, RMS and peak, dBFS, mic calibration, Fast and Slow, Leq, L10/L50/L90, hearing safety, frequency, A/C/Z weighting, the FFT and fractional-octave bands, pink noise, tones, sweeps and stereo noise, and target curves. Each topic has its formulas and an example chart. The charts are computed by the app's own measuring code, so they match what the app does.
+A guide for people who aren't sound engineers. It covers decibels, adding levels, RMS and peak, dBFS, mic calibration, Fast and Slow, Leq, L10/L50/L90, hearing safety, frequency, A/C/Z weighting, the FFT and fractional-octave bands, pink noise, tones, sweeps and stereo noise, target curves, room modes, the impulse response and reverb time. Each topic has its formulas and an example chart. The charts are computed by the app's own measuring code, so they match what the app does.
 
-## Monitor calibration (`/monitor-calibration`)
+## Calibrate Speaker (`/monitor-calibration`)
 
 A real-time analyzer for calibrating monitor speakers with a microphone. It has these parts.
 

@@ -19,6 +19,8 @@ import { RESOLUTIONS } from '../tools/rta/dsp/bands';
 import { DEFAULT_SIGNAL } from '../tools/rta/dsp/signals';
 import { toBaseLevels } from '../tools/rta/levels';
 import type { IRtaState } from '../tools/rta/interfaces';
+import measureReducer from '../tools/measure/slice';
+import roomReducer from '../tools/room/slice';
 import rtaReducer from '../tools/rta/slice';
 import splReducer from '../tools/spl/slice';
 
@@ -69,6 +71,8 @@ const persistConfig = {
 const rootReducer = combineReducers({
   rta: rtaReducer,
   spl: splReducer,
+  measure: measureReducer,
+  room: roomReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

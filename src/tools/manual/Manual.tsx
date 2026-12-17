@@ -6,9 +6,11 @@ import Frequency from './sections/Frequency';
 import {
   FREQUENCY_SECTIONS,
   LEVEL_SECTIONS,
+  ROOM_SECTIONS,
   TIME_SECTIONS,
 } from './sections/info';
 import Levels from './sections/Levels';
+import Rooms from './sections/Rooms';
 import Time from './sections/Time';
 
 const { Paragraph } = Typography;
@@ -17,6 +19,7 @@ const PARTS = [
   { title: 'Levels', sections: LEVEL_SECTIONS },
   { title: 'Time', sections: TIME_SECTIONS },
   { title: 'Frequency', sections: FREQUENCY_SECTIONS },
+  { title: 'Rooms', sections: ROOM_SECTIONS },
 ];
 
 /** Below the sticky header */
@@ -25,7 +28,8 @@ const ANCHOR_OFFSET = 80;
 /**
  * How the app measures, for people who aren't sound engineers: decibels,
  * dBFS and calibration, time weighting and Leq, frequency weighting, the
- * analyzer, pink noise, test signals and target curves. Each formula has an
+ * analyzer, pink noise, test signals, target curves, room modes, the impulse
+ * response and reverb time. Each formula has an
  * example chart computed by the app's own code.
  */
 const Manual: React.FC = () => {
@@ -47,6 +51,7 @@ const Manual: React.FC = () => {
             <Levels />
             <Time />
             <Frequency />
+            <Rooms />
           </Card>
         </Col>
         {wide && (

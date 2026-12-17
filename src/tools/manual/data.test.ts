@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  decayExample,
+  impulseExample,
+  lengthModes,
   combExample,
   phaseSum,
   sweepExample,
@@ -81,5 +84,21 @@ describe('manual data', () => {
     const sweep = sweepExample(10);
     expect(sweep[0][1]).toBe(20);
     expect(sweep[200][1]).toBeCloseTo(20000, 6);
+  });
+
+  it('draws the first length mode with a null in the middle', () => {
+    const [first] = lengthModes(5);
+    expect(first.name).toBe('34 Hz');
+    expect(first.data[50][1]).toBeCloseTo(0, 9);
+  });
+
+  it('starts the example impulse at 0 dB with a reflection 6 dB down', () => {
+    const points = impulseExample();
+    expect(points[0]).toEqual([0, 0]);
+    expect(points[16][1]).toBeCloseTo(-6.02, 1);
+  });
+
+  it('reads the example decay at its reverb time', () => {
+    expect(decayExample().t30).toBeCloseTo(0.5, 1);
   });
 });

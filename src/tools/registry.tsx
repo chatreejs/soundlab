@@ -1,12 +1,16 @@
 import {
   BookOutlined,
+  BorderOutlined,
   ControlOutlined,
   DashboardOutlined,
+  ExperimentOutlined,
   SoundOutlined,
 } from '@ant-design/icons';
 
 import { MANUAL_PATH } from './manual/paths';
+import { MEASURE_PATH } from './measure/paths';
 import { MONITOR_PATH } from './monitor/paths';
+import { ROOM_PATH } from './room/paths';
 import { CALIBRATION_TOOL_PATH } from './rta/paths';
 import { SPL_PATH } from './spl/paths';
 
@@ -50,10 +54,26 @@ export const TOOLS: ISoundLabTool[] = [
     path: CALIBRATION_TOOL_PATH,
   },
   {
+    key: 'measure',
+    name: 'Measure',
+    description:
+      'Measure with a sine sweep: the impulse response, the frequency response with a room or gated window, and the reverb time (RT60) per octave.',
+    icon: <ExperimentOutlined />,
+    path: MEASURE_PATH,
+  },
+  {
+    key: 'room',
+    name: 'Room modes',
+    description:
+      'Work out the bass frequencies a room boosts and cancels from its size, see where your seat sits in them, and find the Schroeder frequency.',
+    icon: <BorderOutlined />,
+    path: ROOM_PATH,
+  },
+  {
     key: 'manual',
     name: 'Manual',
     description:
-      'How the app measures, in plain words: decibels, calibration, Fast, Slow and Leq, A and C weighting, the analyzer, pink noise and test signals, with formulas and example charts.',
+      'How the app measures, in plain words: decibels, calibration, Fast, Slow and Leq, A and C weighting, the analyzer, test signals, room modes and reverb time, with formulas and example charts.',
     icon: <BookOutlined />,
     path: MANUAL_PATH,
   },

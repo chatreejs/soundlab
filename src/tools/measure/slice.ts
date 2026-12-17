@@ -1,0 +1,41 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+
+import type { SignalChannel } from '../rta/dsp/signals';
+
+export type ImpulseScale = 'linear' | 'db';
+
+export interface IMeasureState {
+  /** The sweep */
+  seconds: number;
+  channel: SignalChannel;
+  level: number;
+  /** The frequency response */
+  windowMs: number;
+  smoothing: number;
+  /** The impulse view */
+  scale: ImpulseScale;
+  spanMs: number;
+}
+
+export const initialMeasureState: IMeasureState = {
+  seconds: 5,
+  channel: 'left',
+  level: -18,
+  windowMs: 500,
+  smoothing: 6,
+  scale: 'db',
+  spanMs: 500,
+};
+
+const measureSlice = createSlice({
+  name: 'measure',
+  initialState: initialMeasureState,
+  reducers: {
+    setMeasure: (state, action: PayloadAction<Partial<IMeasureState>>) => {
+      Object.assign(state, action.payload);
+    },
+  },
+});
+
+export const { setMeasure } = measureSlice.actions;
+export default measureSlice.reducer;
