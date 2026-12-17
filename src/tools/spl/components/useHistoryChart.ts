@@ -14,7 +14,7 @@ export const LOCAL_TIME: Highcharts.TimeOptions = {
 };
 
 /**
- * Feeds a history chart: it rebuilds the series in the chosen range when a
+ * Feeds a history chart. It rebuilds the series in the chosen range when a
  * second is logged, the log resets or a setting changes. `apply` puts the
  * series on the chart and redraws it.
  */

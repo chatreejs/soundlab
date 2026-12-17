@@ -44,8 +44,8 @@ const migrations: MigrationManifest = {
     return { ...state, rta: { ...rta, analyzer, snapshots } } as PersistedState;
   },
   /**
-   * Version 4 turns the pink noise settings (band, channel, level) into the
-   * signal generator's, which keep them and add the rest.
+   * Version 4 renames the pink noise settings to `signal`. Band, channel and
+   * level carry over, and the new fields take their defaults.
    */
   4: (state) => {
     const rta = (state as { rta?: IRtaState & { noise?: object } } | undefined)

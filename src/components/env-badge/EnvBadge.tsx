@@ -18,7 +18,7 @@ const Badge = styled.span`
 
 const LABEL = environmentLabel(environmentFor(window.location.hostname));
 
-/** LOCAL or BETA next to the logo. Nothing in production */
+/** Shows LOCAL or BETA next to the logo, and nothing in production */
 const EnvBadge: React.FC = () => (LABEL ? <Badge>{LABEL}</Badge> : null);
 
 export default EnvBadge;

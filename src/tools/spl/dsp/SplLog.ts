@@ -33,7 +33,7 @@ export interface ISplBlock {
 export interface ISplSecond {
   /** When the second ended, in ms since the epoch */
   t: number;
-  /** Mean square over the second, so Leq 1 s */
+  /** Mean square over the second, which is the 1 s Leq */
   eq: number[];
   /** The highest Fast mean square */
   fastMax: number[];
@@ -115,7 +115,7 @@ export class SplLog {
     return true;
   }
 
-  /** The mic stopped: the live levels go blank and a partial second is dropped */
+  /** Called when the mic stops. The live levels go blank and the log drops the partial second. */
   endSegment(): void {
     this.live = null;
     this.recentPeaks = [];
@@ -136,7 +136,7 @@ export class SplLog {
     return this.live !== null;
   }
 
-  /** A metric's current value in dBFS, or null with nothing to show */
+  /** A metric's current value in dBFS, or null when there is nothing to show */
   value(metric: SplMetric, w: number): number | null {
     switch (metric) {
       case 'fast':
@@ -184,7 +184,7 @@ export class SplLog {
     return low;
   }
 
-  /** Statistics over the seconds that ended after `from`, or null with none */
+  /** Statistics over the seconds that ended after `from`, or null if there are none */
   stats(w: number, from = -Infinity): ISplStats | null {
     const first = this.firstAfter(from);
     const range = this.seconds.slice(first);

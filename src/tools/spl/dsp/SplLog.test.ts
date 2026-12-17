@@ -59,7 +59,7 @@ describe('SplLog', () => {
     const log = new SplLog(RATE);
     feed(log, -20, 30);
     feed(log, -40, 30, 30_000);
-    // Half the minute at -20 and half at -40: the louder half dominates
+    // Half the minute at -20 and half at -40. The louder half sets the Leq.
     expect(log.leq('leq1', 1)).toBeCloseTo(
       10 * Math.log10((10 ** -2 + 10 ** -4) / 2),
       6,

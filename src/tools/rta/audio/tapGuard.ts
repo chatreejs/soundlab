@@ -7,7 +7,7 @@
  * watches.
  */
 
-/** Long enough for a tap. A longer touch is a scroll or a press, and the displays carry on. */
+/** Long enough for a tap. A longer touch is a scroll or a press, and the displays keep updating. */
 const AFTER_START_MS = 300;
 /** Safari sends the click after the finger lifts, and may watch a little longer */
 const AFTER_END_MS = 400;

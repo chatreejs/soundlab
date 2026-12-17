@@ -42,7 +42,7 @@ interface IToolHeaderProps {
   pages?: IToolPage[];
 }
 
-/** Shows what is running, since the mic and the signal carry on across tools */
+/** Shows what is running, since the mic and the signal keep playing when you switch tools */
 const RunningTags: React.FC = () => {
   const { mic, signal } = useEngineStatus();
   return (

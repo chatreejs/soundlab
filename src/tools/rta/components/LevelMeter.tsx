@@ -11,8 +11,8 @@ const { Text } = Typography;
 /** The meter spans this many dB below full scale */
 const METER_MIN = -60;
 /**
- * Like a mixer's meter, the top 36 dB take most of the length, where levels
- * are set; below that the scale is squeezed.
+ * As on a mixer's meter, the top 36 dB take 80 % of the bar, because levels
+ * are set there. The scale below −36 dB is compressed.
  */
 const SCALE: [db: number, at: number][] = [
   [METER_MIN, 0],

@@ -14,8 +14,8 @@ export interface ISplStatus {
 }
 
 /**
- * The SPL meter. It runs beside the RTA on the same mic: each time the mic
- * starts it adds an audio worklet to the input and logs what the worklet
+ * The SPL meter. It runs beside the RTA on the same mic. Each time the mic
+ * starts, it adds an audio worklet to the input and logs what the worklet
  * sends. It lives as long as the app, so it keeps logging on other pages.
  */
 export class SplMeter {
@@ -55,8 +55,8 @@ export class SplMeter {
   private attach: InputTap = (context, source) => {
     let stopped = false;
     let node: AudioWorkletNode | null = null;
-    // A worklet whose output goes nowhere may not run, so it feeds silence
-    // to the speakers
+    // A worklet whose output goes nowhere may not run, so the meter connects
+    // it to the speakers through a gain of 0
     const sink = context.createGain();
     sink.gain.value = 0;
     sink.connect(context.destination);
@@ -114,9 +114,9 @@ export class SplMeter {
   };
 
   /**
-   * Tells listeners about new data. While a tap may be in progress the page
-   * holds still, as with the RTA's frames, unless the mic stopped or the log
-   * was reset. The log keeps every block either way.
+   * Tells listeners about new data. Like the RTA's frames, it skips updates
+   * while a tap may be in progress, unless the mic stopped or the log was
+   * reset. The log keeps every block either way.
    */
   private notify(force: boolean): void {
     if (!force && isTapQuiet(performance.now())) return;

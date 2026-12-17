@@ -1,4 +1,4 @@
-/** Level colors against the limit, from index.css, so they suit either theme */
+/** Level colors against the limit, from index.css, so they change with the theme */
 export const ZONE_COLORS = {
   ok: 'var(--sl-zone-ok)',
   near: 'var(--sl-zone-near)',

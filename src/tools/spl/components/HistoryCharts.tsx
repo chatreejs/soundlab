@@ -63,7 +63,7 @@ const baseOptions = (unit: string): Highcharts.Options => ({
       hour: '%H:%M',
     },
   },
-  // At least 20 dB tall, so steady sound draws a flat line, not noise
+  // At least 20 dB tall, so steady sound draws a flat line instead of a magnified wobble
   yAxis: { title: { text: unit }, tickPixelInterval: 40, minRange: 20 },
   tooltip: {
     shared: true,

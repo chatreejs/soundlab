@@ -26,7 +26,8 @@ describe('bands', () => {
       6.97,
       2,
     );
-    // One octave of about 10: 10 dB; one third of about 30: 14.8 dB
+    // An octave is about a tenth of the range, so 10 dB. A third is about a
+    // thirtieth, so 14.8 dB.
     expect(20 * Math.log10(bandGainCompensation('octave', 125))).toBeCloseTo(
       10,
       0,

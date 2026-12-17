@@ -1,8 +1,8 @@
 /**
  * The SPL meter's audio worklet. It runs the mic's samples through the A and C
  * weighting filters and, for Z, A and C, keeps the sum of squares, the Fast
- * and Slow exponential averages and the sample peak. Every block of samples it
- * sends those to the page.
+ * and Slow exponential averages and the sample peak. After each block of
+ * samples it sends those to the page.
  */
 
 // The AudioWorklet scope, which TypeScript's DOM types leave out

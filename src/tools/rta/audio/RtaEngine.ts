@@ -53,9 +53,9 @@ export interface IFrame {
 type Listener<T> = (value: T) => void;
 
 /**
- * Something else that listens to the mic, such as the SPL meter. It is called
- * with the mic's source node each time the mic starts, and returns what to do
- * when the mic stops.
+ * Something else that listens to the mic, such as the SPL meter. The engine
+ * calls it with the mic's source node each time the mic starts, and it returns
+ * what to do when the mic stops.
  */
 export type InputTap = (
   context: AudioContext,
@@ -466,7 +466,8 @@ export class RtaEngine {
   updateSignal(settings: ISignalSettings): void {
     const { playing, context } = this;
     if (!playing || !context) return;
-    // The playing chain decides the gain; a new type or band needs a restart
+    // The gain follows the settings the chain was built with. A new type or
+    // band needs a restart.
     const target = signalGain({ ...playing, level: settings.level });
     const now = context.currentTime;
     this.levelGains.forEach((gain) =>

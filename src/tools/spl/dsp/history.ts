@@ -20,10 +20,10 @@ const GAP_MS = 2500;
 
 /**
  * The chart series for the seconds that ended after `from`, in dBFS. A long
- * range groups seconds so no series has more than about `MAX_POINTS` points:
- * a bucket's Leq averages its energy, its Fast max and peak take the highest,
- * and the rolling Leq is read at its last second. A pause in the log leaves a
- * gap.
+ * range groups seconds so no series has more than about `MAX_POINTS` points.
+ * A bucket's Leq averages its energy, its Fast max and peak take the highest,
+ * and its rolling Leq is the value at its last second. A pause in the log
+ * leaves a gap.
  */
 export const historySeries = (
   log: SplLog,

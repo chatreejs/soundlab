@@ -25,8 +25,8 @@ const ANCHOR_OFFSET = 80;
 /**
  * How the app measures, for people who aren't sound engineers: decibels,
  * dBFS and calibration, time weighting and Leq, frequency weighting, the
- * analyzer, pink noise and target curves. Formulas come with example charts
- * worked out by the app's own code.
+ * analyzer, pink noise, test signals and target curves. Each formula has an
+ * example chart computed by the app's own code.
  */
 const Manual: React.FC = () => {
   const wide = Grid.useBreakpoint().lg !== false;

@@ -16,7 +16,7 @@ export interface ISignalSettings {
   channel: SignalChannel;
   /** Separate noise for each speaker when both play */
   uncorrelated: boolean;
-  /** Noise: RMS in dBFS of the full-range signal. Sine and sweep: the tone's level. */
+  /** For noise, the full-range signal's RMS in dBFS. For a sine or sweep, the tone's level in dBFS. */
   level: number;
   /** Sine frequency in Hz */
   frequency: number;
@@ -102,11 +102,11 @@ export const NOISE_BAND_OPTIONS: {
   },
 ];
 
-/** The centers a band of this kind can sit on */
+/** The centers a band of this kind can have */
 export const bandCenters = (band: 'octave' | 'third') =>
   bandsFor(band === 'octave' ? 1 : 3);
 
-/** The nearest center of that kind, so switching octave ↔ third keeps the place */
+/** The nearest center of that kind, so switching between octave and third keeps the frequency */
 export const snapCenter = (band: 'octave' | 'third', hz: number): number =>
   bandCenters(band).reduce((best, b) =>
     Math.abs(Math.log(b.center / hz)) < Math.abs(Math.log(best.center / hz))
@@ -177,8 +177,8 @@ export const sweepFrequency = (
 ): number => low * (high / low) ** (t / seconds);
 
 /**
- * A log (exponential) sine sweep with a peak of 1: equal time per octave,
- * so it spends as long on 20–40 Hz as on 10–20 kHz. Short fades at both ends
+ * A logarithmic sine sweep with a peak of 1. It spends equal time on each
+ * octave, as long on 20 to 40 Hz as on 10 to 20 kHz. Short fades at both ends
  * avoid clicks, and a gap of silence follows.
  */
 export const generateSweep = (
@@ -204,7 +204,7 @@ export const generateSweep = (
   return out;
 };
 
-/** The sine's frequency slider runs on a log scale: 0…1000 → 20 Hz…20 kHz */
+/** The sine's frequency slider maps steps 0 to 1000 onto 20 Hz to 20 kHz on a log scale */
 export const SLIDER_STEPS = 1000;
 export const sliderToHz = (x: number): number => {
   const hz =

@@ -3,7 +3,7 @@ import { Switch, Tooltip } from 'antd';
 
 import { setThemeMode, useThemeMode } from '@config';
 
-/** Switches between the light and dark theme. The choice is saved. */
+/** Switches between the light and dark theme, and saves the choice */
 const ThemeSwitch: React.FC = () => {
   const dark = useThemeMode() === 'dark';
   return (

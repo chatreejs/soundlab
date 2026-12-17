@@ -22,7 +22,7 @@ let mode = initialMode();
 /**
  * Switches the CSS variables in index.css with `data-theme`, and Highcharts'
  * adaptive theme with its class on the body. A class on the root element
- * would lose to that theme's own `prefers-color-scheme` rule.
+ * would not override that theme's own `prefers-color-scheme` rule.
  */
 const apply = () => {
   if (!hasDocument) return;

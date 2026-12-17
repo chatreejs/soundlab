@@ -1,6 +1,6 @@
 /**
  * The numbers behind the manual's example charts. They come from the same
- * formulas the app measures with, so the pictures match what the app does.
+ * formulas the app measures with, so the charts match what the app does.
  */
 import { bandsFor } from '../rta/dsp/bands';
 import { sweepFrequency } from '../rta/dsp/signals';
@@ -28,7 +28,7 @@ export const pressureCurve = (): Point[] =>
 export const addLevels = (...levels: number[]): number =>
   10 * Math.log10(levels.reduce((sum, level) => sum + 10 ** (level / 10), 0));
 
-/** How much a second source raises the louder one, by how much quieter it is */
+/** How much a quieter second source adds to the louder one, by the gap between them */
 export const additionCurve = (): Point[] =>
   Array.from({ length: 41 }, (_, i) => {
     const difference = i / 2;
@@ -224,8 +224,8 @@ export const sweepExample = (seconds = 10): Point[] =>
 const FLOOR_DB = -30;
 
 /**
- * Two equal signals added with a phase difference, relative to one alone:
- * +6 dB in phase, nothing at 180°. 20·log10(2·|cos(φ/2)|).
+ * Two equal signals added with a phase difference, relative to one alone.
+ * In phase they give +6 dB, and at 180° they cancel. 20·log10(2·|cos(φ/2)|).
  */
 export const phaseSum = (): Point[] =>
   Array.from({ length: 361 }, (_, deg) => [
@@ -239,9 +239,9 @@ export const phaseSum = (): Point[] =>
 export const SPEED_OF_SOUND = 343;
 
 /**
- * Two speakers heard with one arriving `pathCm` later, relative to one
+ * Two speakers, one of them `pathCm` farther from the mic, relative to one
  * speaker. With the same noise in both, the sum swings between +6 dB and
- * notches; with separate noise, the powers add to +3 dB everywhere.
+ * notches. With separate noise, the powers add to +3 dB everywhere.
  */
 export const combExample = (
   pathCm = 10,
