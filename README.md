@@ -16,6 +16,10 @@ A sound level meter that logs while the mic is on, on any page. Three tiles each
 
 An audio worklet filters every sample through digital A and C weighting filters (IEC 61672, in `spl/dsp/weightingFilter.ts`) and keeps Fast (125 ms) and Slow (1 s) exponential averages. Levels read in dB SPL once the mic is calibrated on the Monitor calibration page.
 
+## Manual (`/manual`)
+
+A guide for people who aren't sound engineers. It covers decibels, adding levels, RMS and peak, dBFS, mic calibration, Fast and Slow, Leq, L10/L50/L90, hearing safety, frequency, A/C/Z weighting, the FFT and fractional-octave bands, pink noise and target curves. Each topic has its formulas and an example chart. The charts are computed by the app's own measuring code, so they match what the app does.
+
 ## Monitor calibration (`/monitor-calibration`)
 
 A real-time analyzer for calibrating monitor speakers with a microphone. It has these parts.

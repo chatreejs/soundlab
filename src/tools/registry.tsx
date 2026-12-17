@@ -1,9 +1,11 @@
 import {
+  BookOutlined,
   ControlOutlined,
   DashboardOutlined,
   SoundOutlined,
 } from '@ant-design/icons';
 
+import { MANUAL_PATH } from './manual/paths';
 import { MONITOR_PATH } from './monitor/paths';
 import { CALIBRATION_TOOL_PATH } from './rta/paths';
 import { SPL_PATH } from './spl/paths';
@@ -46,5 +48,13 @@ export const TOOLS: ISoundLabTool[] = [
       'Calibrate monitor speakers: measure loudness and the frequency curve from your mic, with pink noise, a target curve and snapshots to compare.',
     icon: <ControlOutlined />,
     path: CALIBRATION_TOOL_PATH,
+  },
+  {
+    key: 'manual',
+    name: 'Manual',
+    description:
+      'How the app measures, in plain words: decibels, calibration, Fast, Slow and Leq, A and C weighting, the analyzer and pink noise, with formulas and example charts.',
+    icon: <BookOutlined />,
+    path: MANUAL_PATH,
   },
 ];
