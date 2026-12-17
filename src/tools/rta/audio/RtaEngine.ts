@@ -15,6 +15,7 @@ import {
   PowerAverager,
 } from '../dsp/spectrum';
 import type { FftSize, INoiseSettings } from '../interfaces';
+import { isTapQuiet } from './tapGuard';
 
 export interface IEngineStatus {
   mic: 'idle' | 'starting' | 'running' | 'error';
@@ -262,6 +263,8 @@ export class RtaEngine {
       rms,
       peak,
     };
+    // getFrame() still returns the latest frame while the displays wait
+    if (isTapQuiet(time)) return;
     this.frameListeners.forEach((listener) => listener(this.lastFrame!));
   };
 

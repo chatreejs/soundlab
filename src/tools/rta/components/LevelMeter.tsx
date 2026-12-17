@@ -10,7 +10,7 @@ const { Text } = Typography;
 
 /** The meter spans this many dB below full scale */
 const METER_MIN = -60;
-const TICKS = [-60, -48, -36, -24, -18, -12, -6, -3, 0];
+const TICKS = [-60, -48, -36, -24, -18, -12, -6, 0];
 /** Where the green zone ends and the red one starts */
 const YELLOW_FROM = -18;
 const RED_FROM = -6;
@@ -77,10 +77,11 @@ const Segments = styled.div<IOrientation>`
   background: ${({ $vertical }) => segments($vertical ? 'to top' : 'to right')};
 `;
 
+// Hidden by its color, not by opacity or display. iOS Safari treats an element
+// that turns visible right after a tap as a hover menu and drops the click.
 const HoldMarker = styled.div<IOrientation>`
   position: absolute;
-  background: #ffffff;
-  opacity: 0;
+  background: transparent;
   ${({ $vertical }) =>
     $vertical
       ? css`
@@ -215,7 +216,7 @@ const LevelMeter: React.FC<ILevelMeterProps> = ({ vertical = false }) => {
     if (holdMarker.current) {
       const style = holdMarker.current.style;
       style[vertical ? 'bottom' : 'left'] = `${position(h.db)}%`;
-      style.opacity = h.db > METER_MIN ? '1' : '0';
+      style.background = h.db > METER_MIN ? '#ffffff' : 'transparent';
     }
     if (now - lastText.current >= TEXT_INTERVAL_MS) {
       lastText.current = now;
@@ -273,7 +274,7 @@ const LevelMeter: React.FC<ILevelMeterProps> = ({ vertical = false }) => {
           $vertical={vertical}
           style={{ [vertical ? 'bottom' : 'left']: `${position(db)}%` }}
         >
-          {db === 0 && !vertical ? '0 dBFS' : formatDb(db, 0)}
+          {formatDb(db, 0)}
         </Tick>
       ))}
     </Scale>

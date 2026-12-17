@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRtaState } from '../hooks';
 import { EngineContext } from './engineContext';
 import { RtaEngine } from './RtaEngine';
+import { watchTaps } from './tapGuard';
 
 /**
  * Owns the one engine every tool shares, and keeps it in step with the saved
@@ -15,6 +16,7 @@ const EngineProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   );
 
   useEffect(() => () => engine.dispose(), [engine]);
+  useEffect(watchTaps, []);
   useEffect(
     () => engine.setFftSize(analyzer.fftSize),
     [engine, analyzer.fftSize],
