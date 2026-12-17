@@ -17,6 +17,7 @@ import {
   Space,
   Switch,
   Table,
+  Tooltip,
   Typography,
   Upload,
 } from 'antd';
@@ -24,9 +25,14 @@ import HighchartsReact from 'highcharts-react-official';
 import { useMemo, useState } from 'react';
 
 import { Highcharts } from '@components';
-import { downloadFile, formatDateTime, formatDb } from '@utils';
-import { bandPoints, bandTooltip, frequencyAxis } from '../chartOptions';
-import { snapshotColor, TARGET_COLOR } from '../colors';
+import { downloadFile, formatDateTime, formatDb, formatSignedDb } from '@utils';
+import {
+  bandPoints,
+  bandTooltip,
+  frequencyAxis,
+  rangePoints,
+} from '../chartOptions';
+import { snapshotColor, TARGET_COLOR, TOLERANCE_COLOR } from '../colors';
 import Swatch from '../components/Swatch';
 import { bandsFor, Resolution, RESOLUTIONS } from '../dsp/bands';
 import { weightedLevel } from '../dsp/weighting';
@@ -46,8 +52,10 @@ import {
   MAX_SNAPSHOTS,
   moveSnapshot,
   setAnalyzer,
+  setTarget,
   updateSnapshot,
 } from '../slice';
+import { targetView } from '../view';
 
 const { Text } = Typography;
 
@@ -57,7 +65,7 @@ const fileStamp = () => new Date().toISOString().slice(0, 10);
 const Snapshots: React.FC = () => {
   const { message } = App.useApp();
   const dispatch = useAppDispatch();
-  const { snapshots, analyzer, calibration } = useRtaState();
+  const { snapshots, analyzer, calibration, target } = useRtaState();
   const { offset, unit } = useDisplayUnit();
   const { resolution, curveWeighting } = analyzer;
   const [referenceId, setReferenceId] = useState<string | null>(null);
@@ -74,6 +82,55 @@ const Snapshots: React.FC = () => {
       );
     const referenceLevels = reference ? levelsOf(reference) : null;
     const relativeUnit = referenceLevels ? 'dB' : unit;
+    const relative = (levels: (number | null)[]) =>
+      referenceLevels
+        ? levels.map((v, j) => {
+            const r = referenceLevels[j];
+            return v === null || r === null ? null : v - r;
+          })
+        : levels;
+
+    const shown = snapshots
+      .map((snapshot, i) => ({ snapshot, color: snapshotColor(i) }))
+      .filter(({ snapshot }) => snapshot.visible || snapshot === reference);
+
+    // With an auto level, the target lines up with the reference snapshot.
+    // Without a reference, it lines up with the first snapshot on the chart.
+    const alignTo = reference ?? shown[0]?.snapshot ?? null;
+    const view = alignTo ? targetView(bands, levelsOf(alignTo), target) : null;
+    const targetSeries: Highcharts.SeriesOptionsType[] = view
+      ? [
+          {
+            type: 'arearange',
+            id: 'tolerance',
+            name: `Target ±${target.tolerance} dB`,
+            data: rangePoints(
+              bands,
+              view.tolerance.map((range, j) => {
+                const r = referenceLevels ? referenceLevels[j] : 0;
+                return range === null || r === null
+                  ? null
+                  : [range[0] - r, range[1] - r];
+              }),
+            ),
+            color: TOLERANCE_COLOR,
+            fillColor: TOLERANCE_COLOR,
+            lineWidth: 0,
+            enableMouseTracking: false,
+            zIndex: 0,
+          },
+          {
+            type: 'line',
+            id: 'target',
+            name: 'Target',
+            color: TARGET_COLOR,
+            dashStyle: 'Dash',
+            lineWidth: 2,
+            data: bandPoints(bands, relative(view.levels)),
+            zIndex: 4,
+          },
+        ]
+      : [];
 
     return {
       chart: { height: 420 },
@@ -91,29 +148,47 @@ const Snapshots: React.FC = () => {
           : [],
       },
       tooltip: bandTooltip(bands, relativeUnit),
-      series: snapshots
-        .map((snapshot, i) => ({ snapshot, color: snapshotColor(i) }))
-        .filter(({ snapshot }) => snapshot.visible || snapshot === reference)
-        .map(({ snapshot, color }) => {
-          const levels = levelsOf(snapshot);
-          return {
-            type: 'line',
-            id: snapshot.id,
-            name: snapshot.name,
-            color,
-            data: bandPoints(
-              bands,
-              referenceLevels
-                ? levels.map((v, j) => {
-                    const r = referenceLevels[j];
-                    return v === null || r === null ? null : v - r;
-                  })
-                : levels,
-            ),
-          };
-        }),
+      series: [
+        ...targetSeries,
+        ...shown.map(({ snapshot, color }): Highcharts.SeriesOptionsType => ({
+          type: 'line',
+          id: snapshot.id,
+          name: snapshot.name,
+          color,
+          data: bandPoints(bands, relative(levelsOf(snapshot))),
+          zIndex: 2,
+        })),
+      ],
     };
-  }, [snapshots, reference, bands, resolution, curveWeighting, offset, unit]);
+  }, [
+    snapshots,
+    reference,
+    bands,
+    resolution,
+    curveWeighting,
+    offset,
+    unit,
+    target,
+  ]);
+
+  // Compare each snapshot with the target separately, at the chart's
+  // resolution. With an auto level, the target lines up with that snapshot.
+  const errors = useMemo(
+    () =>
+      new Map(
+        snapshots.map((snapshot) => {
+          const levels = bandLevels(
+            levelsToPower(snapshot.levels),
+            resolution,
+            curveWeighting,
+            offset,
+          );
+          const view = targetView(bands, levels, target);
+          return [snapshot.id, view?.summary ?? null];
+        }),
+      ),
+    [snapshots, bands, resolution, curveWeighting, offset, target],
+  );
 
   const exportCsv = () =>
     downloadFile(
@@ -161,6 +236,14 @@ const Snapshots: React.FC = () => {
         title="Compare"
         extra={
           <Flex wrap gap="small" align="center">
+            <Space size={4}>
+              <Switch
+                size="small"
+                checked={target.enabled}
+                onChange={(enabled) => dispatch(setTarget({ enabled }))}
+              />
+              <Text>Target</Text>
+            </Space>
             <Segmented<Resolution>
               size="small"
               options={RESOLUTIONS.map((r) => ({ label: `1/${r}`, value: r }))}
@@ -301,6 +384,40 @@ const Snapshots: React.FC = () => {
               align: 'right',
               render: (_, snapshot) =>
                 `${formatDb(weightedLevel(levelsToPower(snapshot.levels), 'Z') + offset)} ${unit}`,
+            },
+            {
+              title: (
+                <Tooltip
+                  title={`Mean square error (MSE) of the snapshot against the target, over the target's range at 1/${resolution} octave. RMS is its square root in dB, which is the typical distance from the target.`}
+                >
+                  <span>Target error</span>
+                </Tooltip>
+              ),
+              key: 'error',
+              render: (_, snapshot) => {
+                if (!target.enabled) {
+                  return <Text type="secondary">Target off</Text>;
+                }
+                const error = errors.get(snapshot.id);
+                if (!error) return <Text type="secondary">–</Text>;
+                const worstBand = bands[error.worstIndex]?.label;
+                return (
+                  <Space direction="vertical" size={0}>
+                    <Text>
+                      MSE {formatDb(error.rms ** 2)} dB²{' '}
+                      <Text type="secondary">
+                        · RMS ±{formatDb(error.rms)} dB
+                      </Text>
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      {error.within} of {error.total} bands within ±
+                      {target.tolerance} dB · worst{' '}
+                      {formatSignedDb(error.worst)} dB
+                      {worstBand ? ` at ${worstBand} Hz` : ''}
+                    </Text>
+                  </Space>
+                );
+              },
             },
             {
               title: 'Averaging',
