@@ -23,3 +23,7 @@ Use Bun only. `bun run start`, `bun run build`, `bun run lint`, `bun run test`. 
 - `SpectrumPanel` builds chart options on settings changes and pushes live data with `series.setData(..., updatePoints)` per frame. Charts plot log10(frequency) on a linear axis (`chartOptions.ts`).
 - Levels are dBFS internally. `useDisplayUnit` adds `calibration.offset` (null = uncalibrated). Snapshots store dBFS per base band (`levels`, null for silence), at most `MAX_SNAPSHOTS` (7); snapshot colors are `CATEGORICAL_COLORS` from index 1 in list order, the live curve takes index 0.
 - `targetView` (`view.ts`) aligns the target to the measurement (auto) or a fixed 1 kHz level, and returns tolerance, deviation and summary.
+
+## Build and deploy
+
+`Dockerfile` is a two-stage build (`oven/bun` → `nginx-unprivileged`) with `config/nginx/nginx.conf`. `ci/Jenkinsfile` is copied from `../passwords` with Bun instead of yarn and an added test step. Keep the Bun version the same in `.tool-versions`, `package.json` (`packageManager`), the Dockerfile and the Jenkinsfile.

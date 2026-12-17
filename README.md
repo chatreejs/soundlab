@@ -35,4 +35,15 @@ bun run format:write
 
 The microphone needs a secure context: `localhost` works. To use a phone on your LAN, serve over HTTPS.
 
+## Docker and deploy
+
+```bash
+docker build -t soundlab .
+docker run --rm -p 8080:80 soundlab   # http://localhost:8080
+```
+
+The image builds with Bun and serves `build/` from nginx (`config/nginx/nginx.conf`). The app has no runtime config. Serve it over HTTPS, because browsers only allow the microphone on a secure origin.
+
+`ci/Jenkinsfile` runs as a Jenkins multibranch pipeline, the same way as the passwords app. A pull request runs lint and tests, builds the image and scans it with Trivy. `main` also runs SonarQube, pushes `chatreejs/soundlab:<version>-<commit>` to Docker Hub, deploys it to dev and waits for Promote before deploying the same image to prod.
+
 Highcharts is free for personal and non-commercial use. Other uses need a [license](https://shop.highcharts.com/).
