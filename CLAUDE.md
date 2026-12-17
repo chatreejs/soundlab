@@ -10,6 +10,7 @@ Use Bun only. `bun run start`, `bun run build`, `bun run lint`, `bun run test`. 
 
 - **Shell**: `src/App.tsx` (header, side menu built from `TOOLS` in `src/tools/registry.tsx`), `src/AppRoutes.tsx`, `src/views/home`. Shared code: `@components`, `@config` (store, theme, `CATEGORICAL_COLORS`), `@utils`.
 - **Store**: persisted under `soundlab-store`, one key per tool. `Store.ts` imports a tool's slice file directly, not its index.
+- **Env badge**: `components/env-badge` shows LOCAL or BETA next to the logo, and nothing in production. Dev and prod run the same image, so it reads the hostname (`environment.ts`: localhost means local, `beta.*` means develop), not a build-time variable.
 - **Theme**: light or dark, from the header's `ThemeSwitch`, saved in localStorage under `soundlab-theme` (`config/themeMode.ts`; the system setting on a first visit). It sets `data-theme` on `<html>` for the `--sl-*` CSS variables in `index.css`, and `highcharts-light`/`highcharts-dark` on `<body>` for Highcharts' adaptive theme. Use those variables (or antd tokens) for colors in components and chart options, never fixed light colors; a canvas can't read them.
 
 ## Tools

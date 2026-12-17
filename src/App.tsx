@@ -16,7 +16,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PersistGate } from 'redux-persist/integration/react';
 import styled from 'styled-components';
 
-import { FullscreenButton, ThemeSwitch } from '@components';
+import { EnvBadge, FullscreenButton, ThemeSwitch } from '@components';
 import {
   HEADER_COLOR,
   persistor,
@@ -129,6 +129,7 @@ const AppLayout: React.FC = () => {
         <Brand to="/">
           Sound<span>Lab</span>
         </Brand>
+        <EnvBadge />
         <div
           style={{
             marginLeft: 'auto',
