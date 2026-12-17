@@ -3,6 +3,7 @@
  * formulas the app measures with, so the pictures match what the app does.
  */
 import { bandsFor } from '../rta/dsp/bands';
+import { sweepFrequency } from '../rta/dsp/signals';
 import { targetShape, TARGET_PRESETS } from '../rta/dsp/target';
 import { Weighting, weightingDb } from '../rta/dsp/weighting';
 import { FAST_S, SLOW_S } from '../spl/dsp/levels';
@@ -209,5 +210,56 @@ export const targetExample = (): {
     measured,
     deviation,
     rms: Math.sqrt(squares / bands.length),
+  };
+};
+
+/** A 10 s log sweep's frequency over time, as the generator plays it */
+export const sweepExample = (seconds = 10): Point[] =>
+  Array.from({ length: 201 }, (_, i) => {
+    const t = (i / 200) * seconds;
+    return [t, sweepFrequency(t, seconds)];
+  });
+
+/** The floor for levels that would be −∞ dB on a chart */
+const FLOOR_DB = -30;
+
+/**
+ * Two equal signals added with a phase difference, relative to one alone:
+ * +6 dB in phase, nothing at 180°. 20·log10(2·|cos(φ/2)|).
+ */
+export const phaseSum = (): Point[] =>
+  Array.from({ length: 361 }, (_, deg) => [
+    deg,
+    Math.max(
+      FLOOR_DB,
+      20 * Math.log10(Math.abs(2 * Math.cos((deg * Math.PI) / 360))),
+    ),
+  ]);
+
+export const SPEED_OF_SOUND = 343;
+
+/**
+ * Two speakers heard with one arriving `pathCm` later, relative to one
+ * speaker. With the same noise in both, the sum swings between +6 dB and
+ * notches; with separate noise, the powers add to +3 dB everywhere.
+ */
+export const combExample = (
+  pathCm = 10,
+): { same: Point[]; separate: Point[]; firstNotch: number } => {
+  const delay = pathCm / 100 / SPEED_OF_SOUND;
+  const frequencies = Array.from(
+    { length: 601 },
+    (_, i) => 20 * 1000 ** (i / 600),
+  );
+  return {
+    same: frequencies.map((f) => [
+      f,
+      Math.max(
+        FLOOR_DB,
+        20 * Math.log10(Math.abs(2 * Math.cos(Math.PI * f * delay))),
+      ),
+    ]),
+    separate: frequencies.map((f) => [f, 10 * Math.log10(2)]),
+    firstNotch: 1 / (2 * delay),
   };
 };

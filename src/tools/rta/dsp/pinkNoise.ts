@@ -38,43 +38,6 @@ export const generatePinkNoise = (
   return out;
 };
 
-export type NoiseBand = 'full' | 'mid' | 'sub';
-
-export const NOISE_BANDS: Record<
-  NoiseBand,
-  { name: string; low: number; high: number; description: string }
-> = {
-  full: {
-    name: 'Full range',
-    low: 20,
-    high: 20000,
-    description: 'For the frequency response of each speaker.',
-  },
-  mid: {
-    name: '500 Hz – 2 kHz',
-    low: 500,
-    high: 2000,
-    description: 'For level matching: set each speaker to the same SPL.',
-  },
-  sub: {
-    name: 'Subwoofer 30–80 Hz',
-    low: 30,
-    high: 80,
-    description: 'For the subwoofer level and its crossover region.',
-  },
-};
-
-/**
- * The gain that keeps band-limited pink noise at the RMS of the full-range
- * signal. Pink noise has the same power in every octave, so the share in
- * low…high is ln(high/low) / ln(20000/20).
- */
-export const bandGainCompensation = (band: NoiseBand): number => {
-  const { low, high } = NOISE_BANDS[band];
-  const full = NOISE_BANDS.full;
-  return Math.sqrt(Math.log(full.high / full.low) / Math.log(high / low));
-};
-
 /** dBFS (AES17, full-scale sine = 0 dBFS) to the RMS of a signal */
 export const dbfsToRms = (dbfs: number): number =>
   10 ** (dbfs / 20) / Math.SQRT2;

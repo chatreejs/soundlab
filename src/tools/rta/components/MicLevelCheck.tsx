@@ -7,7 +7,7 @@ import { GOOD_RMS_MAX, GOOD_RMS_MIN, levelAdvice } from '../levelAdvice';
 
 /** Tells a beginner, live, whether to turn the computer's mic volume up or down */
 const MicLevelCheck: React.FC = () => {
-  const { mic, noise } = useEngineStatus();
+  const { mic, signal } = useEngineStatus();
   const input = useFrameValue(
     (frame) => ({
       rms: frame.rms,
@@ -27,7 +27,7 @@ const MicLevelCheck: React.FC = () => {
     );
   }
 
-  const advice = levelAdvice(input.rms, input.peak, input.clipping, noise);
+  const advice = levelAdvice(input.rms, input.peak, input.clipping, signal);
   const now = `Now: ${formatDb(input.rms, 0)} dBFS.`;
   const range = `${formatDb(GOOD_RMS_MIN, 0)} and ${formatDb(GOOD_RMS_MAX, 0)}`;
 
@@ -37,7 +37,7 @@ const MicLevelCheck: React.FC = () => {
         <Alert
           type="info"
           showIcon
-          message="Press Play on the pink noise first. The mic level can only be judged while the noise plays."
+          message="Press Play in the signal generator first. The mic level can only be judged while a signal plays."
         />
       );
     case 'clipping':

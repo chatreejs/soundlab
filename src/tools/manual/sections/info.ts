@@ -20,6 +20,7 @@ export const FREQUENCY_SECTIONS = [
   { id: 'weighting', title: 'A, C and Z weighting' },
   { id: 'analyzer', title: 'How the analyzer splits frequencies' },
   { id: 'pink-noise', title: 'Pink noise and white noise' },
+  { id: 'test-signals', title: 'Tones, sweeps and stereo noise' },
   { id: 'target', title: 'Target curves and the target error' },
   { id: 'generic-mic', title: 'What a generic mic can and cannot do' },
 ];

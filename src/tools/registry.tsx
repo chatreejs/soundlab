@@ -45,7 +45,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'rta',
     name: 'Monitor calibration',
     description:
-      'Calibrate monitor speakers: measure loudness and the frequency curve from your mic, with pink noise, a target curve and snapshots to compare.',
+      'Calibrate monitor speakers: measure loudness and the frequency curve from your mic, with a signal generator, a target curve and snapshots to compare.',
     icon: <ControlOutlined />,
     path: CALIBRATION_TOOL_PATH,
   },
@@ -53,7 +53,7 @@ export const TOOLS: ISoundLabTool[] = [
     key: 'manual',
     name: 'Manual',
     description:
-      'How the app measures, in plain words: decibels, calibration, Fast, Slow and Leq, A and C weighting, the analyzer and pink noise, with formulas and example charts.',
+      'How the app measures, in plain words: decibels, calibration, Fast, Slow and Leq, A and C weighting, the analyzer, pink noise and test signals, with formulas and example charts.',
     icon: <BookOutlined />,
     path: MANUAL_PATH,
   },

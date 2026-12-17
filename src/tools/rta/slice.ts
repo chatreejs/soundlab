@@ -1,11 +1,12 @@
 import { createSlice, nanoid, PayloadAction } from '@reduxjs/toolkit';
 
 import { toBaseLevels } from './levels';
+import { DEFAULT_SIGNAL } from './dsp/signals';
 import { DEFAULT_TARGET, ITargetCurve, TARGET_PRESETS } from './dsp/target';
 import type {
   IAnalyzerSettings,
   ICalibration,
-  INoiseSettings,
+  ISignalSettings,
   IRtaState,
   ISnapshot,
 } from './interfaces';
@@ -25,7 +26,7 @@ export const initialRtaState: IRtaState = {
     yRange: 80,
     deviceId: null,
   },
-  noise: { band: 'full', channel: 'both', level: -20 },
+  signal: DEFAULT_SIGNAL,
   calibration: { offset: null, weighting: 'C', reference: 75, date: null },
   target: DEFAULT_TARGET,
   snapshots: [],
@@ -61,8 +62,8 @@ const rtaSlice = createSlice({
     setAnalyzer(state, action: PayloadAction<Partial<IAnalyzerSettings>>) {
       Object.assign(state.analyzer, action.payload);
     },
-    setNoise(state, action: PayloadAction<Partial<INoiseSettings>>) {
-      Object.assign(state.noise, action.payload);
+    setSignal(state, action: PayloadAction<Partial<ISignalSettings>>) {
+      Object.assign(state.signal, action.payload);
     },
     /** Changing the shape by hand turns the preset into Custom */
     setTarget(state, action: PayloadAction<Partial<ITargetCurve>>) {
@@ -169,7 +170,7 @@ const rtaSlice = createSlice({
 
 export const {
   setAnalyzer,
-  setNoise,
+  setSignal,
   setTarget,
   applyTargetPreset,
   resetTarget,

@@ -14,6 +14,6 @@ export const AVERAGING_NAMES: Record<AveragingMode, string> = {
   infinite: 'Infinite',
 };
 
-export const MIN_NOISE_LEVEL = -60;
+export const MIN_SIGNAL_LEVEL = -60;
 /** Pink noise peaks about 12 dB above its RMS, so this keeps it from clipping */
-export const MAX_NOISE_LEVEL = -12;
+export const MAX_SIGNAL_LEVEL = -12;

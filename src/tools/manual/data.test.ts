@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  combExample,
+  phaseSum,
+  sweepExample,
   addLevels,
   allowedHours,
   binsPerBand,
@@ -59,5 +62,24 @@ describe('manual data', () => {
     const { deviation, rms } = targetExample();
     expect(deviation.length).toBeGreaterThan(25);
     expect(rms).toBeGreaterThan(1);
+  });
+
+  it('adds equal signals by their phase difference', () => {
+    const sum = phaseSum();
+    expect(sum[0][1]).toBeCloseTo(6.02, 2);
+    expect(sum[90][1]).toBeCloseTo(3.01, 2);
+    expect(sum[180][1]).toBe(-30);
+  });
+
+  it('puts the first comb notch at half a wavelength of path difference', () => {
+    const { firstNotch, separate } = combExample(10);
+    expect(firstNotch).toBeCloseTo(1715, 0);
+    expect(separate[0][1]).toBeCloseTo(3.01, 2);
+  });
+
+  it('sweeps equal time per octave', () => {
+    const sweep = sweepExample(10);
+    expect(sweep[0][1]).toBe(20);
+    expect(sweep[200][1]).toBeCloseTo(20000, 6);
   });
 });

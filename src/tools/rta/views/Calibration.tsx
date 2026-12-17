@@ -21,7 +21,7 @@ import { formatDateTime, formatDb, formatSignedDb } from '@utils';
 import { useEngineStatus, useFrameValue } from '../audio/engineContext';
 import MicBar from '../components/MicBar';
 import MicLevelCheck from '../components/MicLevelCheck';
-import NoiseGenerator from '../components/NoiseGenerator';
+import SignalGenerator from '../components/SignalGenerator';
 import type { AveragingMode } from '../dsp/spectrum';
 import { Weighting, WEIGHTINGS, weightedLevel } from '../dsp/weighting';
 import { useAppDispatch, useRtaState } from '../hooks';
@@ -102,7 +102,8 @@ const Calibration: React.FC = () => {
                   description: (
                     <>
                       Turn the speaker or audio interface volume down first. In
-                      the <Text strong>Pink noise</Text> box, pick{' '}
+                      the <Text strong>Signal generator</Text> box, pick{' '}
+                      <Text strong>Pink</Text> and{' '}
                       <Text strong>500 Hz – 2 kHz</Text>, both speakers, leave
                       Level at <Text strong>−20 dBFS</Text>, and press Play.
                       Then press <Text strong>Start mic</Text> at the top.
@@ -305,7 +306,7 @@ const Calibration: React.FC = () => {
         </Col>
         <Col xs={24} lg={10}>
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-            <NoiseGenerator />
+            <SignalGenerator />
             <Card size="small" title="Measuring with a generic mic">
               <Title level={5}>Before you start</Title>
               <Paragraph>

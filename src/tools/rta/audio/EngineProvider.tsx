@@ -7,10 +7,10 @@ import { watchTaps } from './tapGuard';
 
 /**
  * Owns the one engine every tool shares, and keeps it in step with the saved
- * settings. The mic and the noise keep going when the user switches tools.
+ * settings. The mic and the signal generator keep going when the user switches tools.
  */
 const EngineProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
-  const { analyzer, noise } = useRtaState();
+  const { analyzer, signal } = useRtaState();
   const [engine] = useState(
     () => new RtaEngine(analyzer.fftSize, analyzer.averaging),
   );
@@ -25,7 +25,7 @@ const EngineProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
     () => engine.setAveraging(analyzer.averaging),
     [engine, analyzer.averaging],
   );
-  useEffect(() => engine.setNoiseLevel(noise), [engine, noise]);
+  useEffect(() => engine.updateSignal(signal), [engine, signal]);
 
   return (
     <EngineContext.Provider value={engine}>{children}</EngineContext.Provider>

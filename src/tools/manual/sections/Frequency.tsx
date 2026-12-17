@@ -7,7 +7,10 @@ import { TARGET_PRESETS } from '../../rta/dsp/target';
 import { aWeighting, cWeighting } from '../../rta/dsp/weighting';
 import {
   binsPerBand,
+  combExample,
   noiseBands,
+  phaseSum,
+  sweepExample,
   OCTAVE_CENTERS,
   targetExample,
   weightingCurve,
@@ -475,6 +478,212 @@ const Frequency: React.FC = () => (
 
     <Section {...FREQUENCY_SECTIONS[4]}>
       <Paragraph>
+        Pink noise is the signal for levels and frequency response. The signal
+        generator also plays a few others, each for one job.
+      </Paragraph>
+      <Paragraph>
+        <Text strong>A sine tone</Text> is a single frequency, the simplest
+        sound there is:
+      </Paragraph>
+      <Formula>
+        <i>x</i>(<i>t</i>) = <i>A</i> · sin(2π · <i>f</i> · <i>t</i>)
+      </Formula>
+      <Where
+        items={[
+          [<i key="a">A</i>, 'is the peak. A tone at −20 dBFS has A = 0.1.'],
+          [<i key="f">f</i>, 'is the frequency in hertz.'],
+          [<i key="t">t</i>, 'is the time in seconds.'],
+        ]}
+      />
+      <Paragraph>
+        All of a tone&apos;s power sits at one frequency, so it sounds much
+        louder there than noise at the same dBFS. That is why the generator
+        starts tones at −30 dBFS. Glide one slowly through 40 to 120 Hz and walk
+        around: a room mode makes some notes boom and others disappear. Higher
+        up, a tone shows which panel, shelf or cable buzzes.
+      </Paragraph>
+      <Paragraph>
+        A tone also sets a subwoofer. At the crossover frequency, say 80 Hz, the
+        sub and the main speakers play the same note, and what you hear is their
+        sum. Two equal waves add up depending on how far apart in time their
+        peaks arrive, the phase difference φ:
+      </Paragraph>
+      <Formula>
+        <i>L</i>
+        <sub>sum</sub> = 20 · log<sub>10</sub>(2 · |cos(<i>φ</i> / 2)|)
+      </Formula>
+      <ManualChart
+        caption="Two equal tones added, relative to one. In step (0°) they give +6 dB; half a cycle apart (180°) they cancel."
+        options={{
+          xAxis: {
+            title: { text: 'Phase difference (degrees)' },
+            tickPositions: [0, 45, 90, 135, 180, 225, 270, 315, 360],
+            crosshair: true,
+          },
+          yAxis: {
+            title: { text: 'Sum (dB)' },
+            min: -30,
+            max: 12,
+            tickInterval: 6,
+          },
+          tooltip: {
+            headerFormat: '{point.x}°<br/>',
+            valueSuffix: ' dB',
+          },
+          series: [
+            {
+              type: 'line',
+              name: 'Sum',
+              color: CATEGORICAL_COLORS[0],
+              data: phaseSum(),
+            },
+          ],
+        }}
+      />
+      <Paragraph>
+        So play 80 Hz on both, flip the sub&apos;s polarity switch or change its
+        delay, and keep the setting where the SPL meter reads highest. That is
+        where the two arrive together.
+      </Paragraph>
+      <Paragraph>
+        <Text strong>A sweep</Text> is a tone whose frequency glides from 20 Hz
+        to 20 kHz. It rises by the same factor every second, so it spends as
+        long on each octave:
+      </Paragraph>
+      <Formula>
+        <i>f</i>(<i>t</i>) = <i>f</i>
+        <sub>1</sub> ·{' '}
+        <span>
+          (<i>f</i>
+          <sub>2</sub> / <i>f</i>
+          <sub>1</sub>)<sup>t / T</sup>
+        </span>
+      </Formula>
+      <Where
+        items={[
+          [
+            <span key="f">
+              <i>f</i>
+              <sub>1</sub>, <i>f</i>
+              <sub>2</sub>
+            </span>,
+            'are where it starts and ends: 20 Hz and 20 kHz.',
+          ],
+          [<i key="t">T</i>, 'is the sweep time: 5, 10 or 20 seconds.'],
+        ]}
+      />
+      <ManualChart
+        height={240}
+        caption="A 10-second sweep. On a log frequency scale it is a straight line: one octave a second."
+        options={{
+          legend: { enabled: false },
+          xAxis: { title: { text: 'Time (s)' }, crosshair: true },
+          yAxis: {
+            type: 'logarithmic',
+            title: { text: 'Frequency (Hz)' },
+            min: 20,
+            max: 20000,
+            tickPositions: [20, 100, 1000, 10000].map(Math.log10),
+            labels: {
+              formatter() {
+                return frequencyLabel(Math.round(Number(this.value)));
+              },
+            },
+          },
+          tooltip: {
+            headerFormat: '{point.x:.1f} s<br/>',
+            pointFormatter() {
+              return `<b>${frequencyLabel(Math.round(this.y ?? 0))} Hz</b>`;
+            },
+          },
+          series: [
+            {
+              type: 'line',
+              name: 'Frequency',
+              color: CATEGORICAL_COLORS[2],
+              data: sweepExample(),
+            },
+          ],
+        }}
+      />
+      <Paragraph>
+        Listen through a sweep for buzzes. With the analyzer on ∞ averaging, a
+        few sweeps also build up a rough frequency curve.
+      </Paragraph>
+      <Paragraph>
+        <Text strong>L/R</Text> plays pink noise on the left, then the right,
+        then both, and lights up which one it means to play. If what you hear
+        doesn&apos;t match the light, the cables are swapped; if one side sounds
+        quieter, the levels differ.
+      </Paragraph>
+      <Paragraph>
+        <Text strong>Separate noise for each speaker.</Text> When both speakers
+        play the same noise and the mic is a little off center, the far
+        speaker&apos;s sound arrives late. At some frequencies its waves land
+        half a cycle behind and cancel the near speaker&apos;s, the first of
+        them at:
+      </Paragraph>
+      <Formula>
+        <i>f</i>
+        <sub>notch</sub> =
+        <Frac
+          n={<i>c</i>}
+          d={
+            <>
+              2 · <i>d</i>
+            </>
+          }
+        />
+        , then 3×, 5×, 7× that
+      </Formula>
+      <Where
+        items={[
+          [<i key="c">c</i>, 'is the speed of sound, 343 m/s.'],
+          [
+            <i key="d">d</i>,
+            'is how much further one speaker is from the mic, in meters.',
+          ],
+        ]}
+      />
+      <ManualChart
+        caption={`Both speakers heard 10 cm apart in distance, relative to one. The same noise makes a comb of dips, the first at ${Math.round(combExample().firstNotch)} Hz; separate noise adds +3 dB everywhere.`}
+        options={{
+          xAxis: frequencyAxis(),
+          yAxis: {
+            title: { text: 'Sum (dB)' },
+            min: -30,
+            max: 12,
+            tickInterval: 6,
+          },
+          tooltip: frequencyTooltip,
+          legend: { enabled: true },
+          series: [
+            {
+              type: 'line',
+              name: 'Same noise',
+              color: CATEGORICAL_COLORS[0],
+              data: onLogX(combExample().same),
+            },
+            {
+              type: 'line',
+              name: 'Separate noise',
+              color: CATEGORICAL_COLORS[4],
+              lineWidth: 3,
+              data: onLogX(combExample().separate),
+            },
+          ],
+        }}
+      />
+      <Paragraph>
+        The dips move when the mic moves, so they aren&apos;t the room or the
+        speakers. Separate noise has no fixed timing between the two sides, so
+        their powers just add. Use it when both speakers play together; when you
+        measure one speaker at a time it makes no difference.
+      </Paragraph>
+    </Section>
+
+    <Section {...FREQUENCY_SECTIONS[5]}>
+      <Paragraph>
         A target curve is the response you want at the listening position. Flat
         is common for near-field mixing. Many rooms sound better with a little
         extra bass and a gentle treble slope, because a room&apos;s reflections
@@ -600,7 +809,7 @@ const Frequency: React.FC = () => (
       </Paragraph>
     </Section>
 
-    <Section {...FREQUENCY_SECTIONS[5]}>
+    <Section {...FREQUENCY_SECTIONS[6]}>
       <Paragraph>
         A measurement mic is made to be flat. Phone and laptop mics are not:
         many roll off below about 100 Hz and above about 10 kHz, and each model

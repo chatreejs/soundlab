@@ -1,5 +1,5 @@
 import type { Resolution } from './dsp/bands';
-import type { NoiseBand } from './dsp/pinkNoise';
+import type { ISignalSettings } from './dsp/signals';
 import type { AveragingMode } from './dsp/spectrum';
 import type { ITargetCurve } from './dsp/target';
 import type { Weighting } from './dsp/weighting';
@@ -25,14 +25,7 @@ export interface IAnalyzerSettings {
   deviceId: string | null;
 }
 
-export type NoiseChannel = 'left' | 'both' | 'right';
-
-export interface INoiseSettings {
-  band: NoiseBand;
-  channel: NoiseChannel;
-  /** RMS level in dBFS before the band filter takes its share */
-  level: number;
-}
+export type { ISignalSettings };
 
 export interface ICalibration {
   /** Added to dBFS to give dB SPL; null while uncalibrated */
@@ -59,7 +52,7 @@ export interface ISnapshot {
 
 export interface IRtaState {
   analyzer: IAnalyzerSettings;
-  noise: INoiseSettings;
+  signal: ISignalSettings;
   calibration: ICalibration;
   target: ITargetCurve;
   snapshots: ISnapshot[];

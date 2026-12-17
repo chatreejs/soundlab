@@ -42,13 +42,13 @@ interface IToolHeaderProps {
   pages?: IToolPage[];
 }
 
-/** Shows what is running, since the mic and noise carry on across tools */
+/** Shows what is running, since the mic and the signal carry on across tools */
 const RunningTags: React.FC = () => {
-  const { mic, noise } = useEngineStatus();
+  const { mic, signal } = useEngineStatus();
   return (
     <div style={{ marginLeft: 'auto' }}>
       {mic === 'running' && <Tag color="blue">Mic on</Tag>}
-      {noise && <Tag color="orange">Noise playing</Tag>}
+      {signal && <Tag color="orange">Signal playing</Tag>}
     </div>
   );
 };

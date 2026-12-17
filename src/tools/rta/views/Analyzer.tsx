@@ -2,7 +2,7 @@ import { Card, Col, Row, Space } from 'antd';
 
 import LiveStats from '../components/LiveStats';
 import MicBar from '../components/MicBar';
-import NoiseGenerator from '../components/NoiseGenerator';
+import SignalGenerator from '../components/SignalGenerator';
 import SnapshotPanel from '../components/SnapshotPanel';
 import SpectrumPanel from '../components/SpectrumPanel';
 
@@ -18,7 +18,7 @@ const Analyzer: React.FC = () => (
       </Col>
       <Col xs={24} xl={6}>
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <NoiseGenerator />
+          <SignalGenerator />
           <SnapshotPanel />
         </Space>
       </Col>

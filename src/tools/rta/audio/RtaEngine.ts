@@ -1,12 +1,16 @@
 import { BASE_COUNT } from '../dsp/bands';
 import { sampleLevels } from '../dsp/meter';
+import { generatePinkNoise, NOISE_SECONDS } from '../dsp/pinkNoise';
 import {
-  bandGainCompensation,
-  dbfsToRms,
-  generatePinkNoise,
-  NOISE_BANDS,
-  NOISE_SECONDS,
-} from '../dsp/pinkNoise';
+  bandEdges,
+  generateSweep,
+  generateWhiteNoise,
+  ISignalSettings,
+  LR_SIDES,
+  SignalChannel,
+  signalGain,
+  SignalSide,
+} from '../dsp/signals';
 import {
   AveragingMode,
   binsToBandPower,
@@ -14,7 +18,7 @@ import {
   IBinMap,
   PowerAverager,
 } from '../dsp/spectrum';
-import type { FftSize, INoiseSettings } from '../interfaces';
+import type { FftSize } from '../interfaces';
 import { isTapQuiet } from './tapGuard';
 
 export interface IEngineStatus {
@@ -22,7 +26,10 @@ export interface IEngineStatus {
   error: string | null;
   sampleRate: number | null;
   deviceLabel: string | null;
-  noise: boolean;
+  /** The signal generator is playing */
+  signal: boolean;
+  /** Where the L/R signal plays right now, or null for other signals */
+  side: SignalSide | null;
 }
 
 export interface IFrame {
@@ -83,7 +90,7 @@ const errorMessage = (error: unknown): string => {
  * Runs the measurement outside React. The microphone feeds an AnalyserNode.
  * Each animation frame turns its spectrum into base band powers and averages
  * them, and listeners get the result 20 times a second. The engine also plays
- * pink noise. Every tool uses the same engine.
+ * the signal generator. Every tool uses the same engine.
  */
 export class RtaEngine {
   private context: AudioContext | null = null;
@@ -102,16 +109,23 @@ export class RtaEngine {
   private averageSeconds = 0;
   private clipUntil = 0;
 
-  private noiseSource: AudioBufferSourceNode | null = null;
-  private noiseGain: GainNode | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
+  /** The settings the generator plays with, or null when it is off */
+  private playing: ISignalSettings | null = null;
+  private sources: AudioScheduledSourceNode[] = [];
+  private levelGains: GainNode[] = [];
+  private oscillator: OscillatorNode | null = null;
+  private output: ChannelMergerNode | null = null;
+  private stepTimer: number | null = null;
+  /** Generated signals by kind and sample rate */
+  private buffers = new Map<string, AudioBuffer>();
 
   private status: IEngineStatus = {
     mic: 'idle',
     error: null,
     sampleRate: null,
     deviceLabel: null,
-    noise: false,
+    signal: false,
+    side: null,
   };
   private frameListeners = new Set<Listener<IFrame>>();
   private inputTaps = new Set<InputTap>();
@@ -301,82 +315,191 @@ export class RtaEngine {
     this.frameListeners.forEach((listener) => listener(this.lastFrame!));
   };
 
-  // Pink noise
+  // Signal generator
 
-  async startNoise(settings: INoiseSettings): Promise<void> {
-    this.stopNoise(false);
+  /** A generated signal, made once per kind and sample rate */
+  private buffer(
+    context: AudioContext,
+    key: string,
+    make: (rate: number) => Float32Array<ArrayBuffer>,
+  ): AudioBuffer {
+    const id = `${key}@${context.sampleRate}`;
+    let buffer = this.buffers.get(id);
+    if (!buffer) {
+      const data = make(context.sampleRate);
+      buffer = context.createBuffer(1, data.length, context.sampleRate);
+      buffer.copyToChannel(data, 0);
+      this.buffers.set(id, buffer);
+    }
+    return buffer;
+  }
+
+  /** A looping noise source, through the band filter when there is one */
+  private noise(
+    context: AudioContext,
+    settings: ISignalSettings,
+    copy: number,
+  ): AudioNode {
+    const white = settings.type === 'white';
+    const source = context.createBufferSource();
+    source.buffer = this.buffer(
+      context,
+      `${white ? 'white' : 'pink'}${copy}`,
+      (rate) =>
+        (white ? generateWhiteNoise : generatePinkNoise)(NOISE_SECONDS * rate),
+    );
+    source.loop = true;
+    this.sources.push(source);
+
+    const edges = white ? null : bandEdges(settings.band, settings.bandCenter);
+    if (!edges) return source;
+    // Two Butterworth biquads in a row make a 4th-order filter at each edge
+    let tail: AudioNode = source;
+    for (const [type, frequency] of [
+      ['highpass', edges.low],
+      ['highpass', edges.low],
+      ['lowpass', edges.high],
+      ['lowpass', edges.high],
+    ] as const) {
+      const filter = context.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = frequency;
+      filter.Q.value = Math.SQRT1_2;
+      tail.connect(filter);
+      tail = filter;
+    }
+    return tail;
+  }
+
+  /** A gain that `updateSignal` sets to the level, starting silent */
+  private levelGain(context: AudioContext, input: AudioNode): GainNode {
+    const gain = context.createGain();
+    gain.gain.value = 0;
+    input.connect(gain);
+    this.levelGains.push(gain);
+    return gain;
+  }
+
+  async startSignal(settings: ISignalSettings): Promise<void> {
+    this.stopSignal(false);
     const context = this.ensureContext();
     await context.resume();
 
-    if (this.noiseBuffer?.sampleRate !== context.sampleRate) {
-      const length = NOISE_SECONDS * context.sampleRate;
-      this.noiseBuffer = context.createBuffer(1, length, context.sampleRate);
-      this.noiseBuffer.copyToChannel(generatePinkNoise(length), 0);
-    }
+    const output = context.createChannelMerger(2);
+    output.connect(context.destination);
+    this.output = output;
+    const route = (node: AudioNode, channel: SignalChannel) => {
+      if (channel !== 'right') node.connect(output, 0, 0);
+      if (channel !== 'left') node.connect(output, 0, 1);
+    };
 
-    const source = context.createBufferSource();
-    source.buffer = this.noiseBuffer;
-    source.loop = true;
-
-    // Two Butterworth biquads in a row make a 4th-order filter at each edge
-    let tail: AudioNode = source;
-    if (settings.band !== 'full') {
-      const { low, high } = NOISE_BANDS[settings.band];
-      for (const [type, frequency] of [
-        ['highpass', low],
-        ['highpass', low],
-        ['lowpass', high],
-        ['lowpass', high],
-      ] as const) {
-        const filter = context.createBiquadFilter();
-        filter.type = type;
-        filter.frequency.value = frequency;
-        filter.Q.value = Math.SQRT1_2;
-        tail.connect(filter);
-        tail = filter;
+    switch (settings.type) {
+      case 'sine': {
+        const oscillator = context.createOscillator();
+        oscillator.frequency.value = settings.frequency;
+        this.oscillator = oscillator;
+        this.sources.push(oscillator);
+        route(this.levelGain(context, oscillator), settings.channel);
+        break;
+      }
+      case 'sweep': {
+        const source = context.createBufferSource();
+        source.buffer = this.buffer(
+          context,
+          `sweep${settings.sweepSeconds}`,
+          (rate) => generateSweep(settings.sweepSeconds, rate),
+        );
+        source.loop = true;
+        this.sources.push(source);
+        route(this.levelGain(context, source), settings.channel);
+        break;
+      }
+      case 'lr': {
+        const level = this.levelGain(context, this.noise(context, settings, 0));
+        const sides = [0, 1].map((input) => {
+          const gain = context.createGain();
+          gain.gain.value = 0;
+          level.connect(gain);
+          gain.connect(output, 0, input);
+          return gain;
+        });
+        let step = 0;
+        const next = () => {
+          const side = LR_SIDES[step++ % LR_SIDES.length];
+          const now = context.currentTime;
+          sides[0].gain.setTargetAtTime(side === 'right' ? 0 : 1, now, 0.01);
+          sides[1].gain.setTargetAtTime(side === 'left' ? 0 : 1, now, 0.01);
+          this.setStatus({ side });
+        };
+        next();
+        this.stepTimer = window.setInterval(next, settings.stepSeconds * 1000);
+        break;
+      }
+      default: {
+        // The same noise on both sides adds up in the middle and cancels at
+        // some frequencies off it. Separate noise for each side doesn't.
+        if (settings.uncorrelated && settings.channel === 'both') {
+          [0, 1].forEach((input) =>
+            this.levelGain(
+              context,
+              this.noise(context, settings, input),
+            ).connect(output, 0, input),
+          );
+        } else {
+          route(
+            this.levelGain(context, this.noise(context, settings, 0)),
+            settings.channel,
+          );
+        }
       }
     }
 
-    const gain = context.createGain();
-    gain.gain.value = 0;
-    tail.connect(gain);
-
-    const merger = context.createChannelMerger(2);
-    if (settings.channel !== 'right') gain.connect(merger, 0, 0);
-    if (settings.channel !== 'left') gain.connect(merger, 0, 1);
-    merger.connect(context.destination);
-
-    source.start();
-    this.noiseSource = source;
-    this.noiseGain = gain;
-    this.setNoiseLevel(settings);
-    this.setStatus({ noise: true });
+    this.sources.forEach((source) => source.start());
+    this.playing = settings;
+    this.updateSignal(settings);
+    this.setStatus(
+      settings.type === 'lr' ? { signal: true } : { signal: true, side: null },
+    );
   }
 
-  /** Fades to a new level without restarting the noise */
-  setNoiseLevel(settings: INoiseSettings): void {
-    if (!this.noiseGain || !this.context) return;
-    const target =
-      dbfsToRms(settings.level) * bandGainCompensation(settings.band);
-    this.noiseGain.gain.setTargetAtTime(target, this.context.currentTime, 0.03);
+  /** Fades to a new level, and glides a sine to a new frequency, without a restart */
+  updateSignal(settings: ISignalSettings): void {
+    const { playing, context } = this;
+    if (!playing || !context) return;
+    // The playing chain decides the gain; a new type or band needs a restart
+    const target = signalGain({ ...playing, level: settings.level });
+    const now = context.currentTime;
+    this.levelGains.forEach((gain) =>
+      gain.gain.setTargetAtTime(target, now, 0.03),
+    );
+    this.oscillator?.frequency.setTargetAtTime(settings.frequency, now, 0.02);
   }
 
-  stopNoise(notify = true): void {
-    const { noiseSource, noiseGain, context } = this;
-    if (noiseSource && noiseGain && context) {
+  stopSignal(notify = true): void {
+    const { context, sources, levelGains, output } = this;
+    if (context) {
       // A short fade avoids a click
-      noiseGain.gain.setTargetAtTime(0, context.currentTime, 0.02);
-      noiseSource.stop(context.currentTime + 0.15);
-      noiseSource.onended = () => noiseGain.disconnect();
+      levelGains.forEach((gain) =>
+        gain.gain.setTargetAtTime(0, context.currentTime, 0.02),
+      );
+      sources.forEach((source) => source.stop(context.currentTime + 0.15));
+      if (sources[0] && output) {
+        sources[0].onended = () => output.disconnect();
+      }
     }
-    this.noiseSource = null;
-    this.noiseGain = null;
-    if (notify) this.setStatus({ noise: false });
+    if (this.stepTimer !== null) window.clearInterval(this.stepTimer);
+    this.stepTimer = null;
+    this.sources = [];
+    this.levelGains = [];
+    this.oscillator = null;
+    this.output = null;
+    this.playing = null;
+    if (notify) this.setStatus({ signal: false, side: null });
   }
 
   dispose(): void {
     this.stopMic();
-    this.stopNoise(false);
+    this.stopSignal(false);
     void this.context?.close();
     this.context = null;
     this.frameListeners.clear();

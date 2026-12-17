@@ -2,11 +2,11 @@
 
 Audio measurement tools in the browser, built with React 19, TypeScript, Vite, Ant Design 5, Redux Toolkit with `redux-persist`, and Highcharts. Audio never leaves your machine, and the app keeps its settings in localStorage.
 
-The tools share one audio engine, so the mic and the pink noise keep running when you switch between them.
+The tools share one audio engine, so the mic and the signal generator keep running when you switch between them.
 
 ## RTA monitor (`/rta`)
 
-This page shows the real-time analyzer without a target or snapshots. Under it, a spectrogram shows the last 10 seconds on the same frequency scale. On the right are the sound level (Z, A or C weighted) and a vertical input meter in dBFS with RMS, peak hold and a clip light that stays on until you click it.
+This page shows the real-time analyzer without a target or snapshots. Under it, a spectrogram shows the last 10 seconds on the same frequency scale. On the right are the sound level (Z, A or C weighted) and a vertical input meter in dBFS, with a mixer-style scale that gives the top 36 dB most of its length, RMS, peak hold and a clip light that stays on until you click it.
 
 The spectrogram colors follow the RTA's level range. Its time detail depends on the FFT size, and 8k is the sharpest.
 
@@ -18,14 +18,20 @@ An audio worklet filters every sample through digital A and C weighting filters 
 
 ## Manual (`/manual`)
 
-A guide for people who aren't sound engineers. It covers decibels, adding levels, RMS and peak, dBFS, mic calibration, Fast and Slow, Leq, L10/L50/L90, hearing safety, frequency, A/C/Z weighting, the FFT and fractional-octave bands, pink noise and target curves. Each topic has its formulas and an example chart. The charts are computed by the app's own measuring code, so they match what the app does.
+A guide for people who aren't sound engineers. It covers decibels, adding levels, RMS and peak, dBFS, mic calibration, Fast and Slow, Leq, L10/L50/L90, hearing safety, frequency, A/C/Z weighting, the FFT and fractional-octave bands, pink noise, tones, sweeps and stereo noise, and target curves. Each topic has its formulas and an example chart. The charts are computed by the app's own measuring code, so they match what the app does.
 
 ## Monitor calibration (`/monitor-calibration`)
 
 A real-time analyzer for calibrating monitor speakers with a microphone. It has these parts.
 
 - **Analyzer.** A live spectrum at 1/1, 1/3, 1/6, 1/12, 1/24 or 1/48 octave, with None, Fast, Slow or infinite averaging, peak hold and Z, A or C weighting. Readouts show the overall level, the averaging time and how far the curve is from the target, as RMS, bands within tolerance and the worst band. A deviation chart under the spectrum draws each band green inside the tolerance and orange outside it.
-- **Pink noise.** Plays through the left, right or both speakers. It can be full range, 500 Hz to 2 kHz for level matching, or 30 to 80 Hz for a subwoofer, at a level in dBFS RMS.
+- **Signal generator.** Plays through the left, right or both speakers, at a level in dBFS:
+  - Pink noise, full range, 500 Hz to 2 kHz for level matching, 30 to 80 Hz for a subwoofer, or one octave or third around any band center.
+  - White noise.
+  - A sine tone from 20 Hz to 20 kHz, for rattles, room modes and the subwoofer crossover.
+  - A log sweep from 20 Hz to 20 kHz over 5, 10 or 20 seconds.
+  - L/R, pink noise that steps left, right and both, with a light that shows which side should be playing.
+  - Noise can play as separate, uncorrelated noise on each speaker, so an off-center mic doesn't pick up a comb filter.
 - **Target.** Flat, Studio tilt and Room house presets, or a custom bass lift and treble slope, with a frequency range and a tolerance. The target either follows the measured level over a frequency range or sits at a fixed level.
 - **Snapshots.** Capture up to 7 averaged curves and show or hide them on the analyzer. The compare chart draws them with the target, as absolute levels or relative to one snapshot. The table lists each snapshot's error against the target as MSE and RMS. Export the curves as CSV or as a JSON backup.
 - **Calibration.** A browser only sees dBFS. Play band-limited pink noise and enter what a reference SPL meter or a phone SPL app reads. From then on the app shows every level in dB SPL. The page walks a beginner through the speaker volume and the mic level step by step.

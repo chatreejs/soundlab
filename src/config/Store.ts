@@ -16,6 +16,7 @@ import storage from 'redux-persist/es/storage';
 // Import the slice file, not the tool's index. The index pulls in views that
 // import @config, which would make an import cycle.
 import { RESOLUTIONS } from '../tools/rta/dsp/bands';
+import { DEFAULT_SIGNAL } from '../tools/rta/dsp/signals';
 import { toBaseLevels } from '../tools/rta/levels';
 import type { IRtaState } from '../tools/rta/interfaces';
 import rtaReducer from '../tools/rta/slice';
@@ -42,11 +43,23 @@ const migrations: MigrationManifest = {
     };
     return { ...state, rta: { ...rta, analyzer, snapshots } } as PersistedState;
   },
+  /**
+   * Version 4 turns the pink noise settings (band, channel, level) into the
+   * signal generator's, which keep them and add the rest.
+   */
+  4: (state) => {
+    const rta = (state as { rta?: IRtaState & { noise?: object } } | undefined)
+      ?.rta;
+    if (!state || !rta) return state;
+    const { noise, ...rest } = rta;
+    const signal = { ...DEFAULT_SIGNAL, ...noise, ...rest.signal };
+    return { ...state, rta: { ...rest, signal } } as PersistedState;
+  },
 };
 
 const persistConfig = {
   key: 'soundlab-store',
-  version: 3,
+  version: 4,
   storage,
   migrate: createMigrate(migrations, { debug: false }),
 };
