@@ -27,6 +27,7 @@ import { Weighting, WEIGHTINGS, weightedLevel } from '../dsp/weighting';
 import { useAppDispatch, useRtaState } from '../hooks';
 import { AVERAGING_OPTIONS } from '../options';
 import { calibrate, setAnalyzer } from '../slice';
+import WeightingHelp from '../components/WeightingHelp';
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -171,7 +172,13 @@ const Calibration: React.FC = () => {
             <Form layout="vertical">
               <Row gutter={16}>
                 <Col xs={24} sm={12}>
-                  <Form.Item label="Meter weighting">
+                  <Form.Item
+                    label={
+                      <>
+                        Meter weighting <WeightingHelp />
+                      </>
+                    }
+                  >
                     <Segmented<Weighting>
                       options={WEIGHTINGS}
                       value={weighting}

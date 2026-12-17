@@ -40,6 +40,7 @@ import { bandLevels, levelsToPower } from '../levels';
 import { AVERAGING_OPTIONS } from '../options';
 import { setAnalyzer } from '../slice';
 import { targetView } from '../view';
+import WeightingHelp from './WeightingHelp';
 
 const { Text } = Typography;
 
@@ -409,6 +410,7 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
         </Space>
         <Space size={4}>
           <Text type="secondary">Weighting</Text>
+          <WeightingHelp />
           <Select<Weighting>
             size="small"
             value={curveWeighting}

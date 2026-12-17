@@ -12,6 +12,7 @@ import { AVERAGING_NAMES } from '../options';
 import { rtaPath } from '../paths';
 import { setAnalyzer } from '../slice';
 import { targetView } from '../view';
+import WeightingHelp from './WeightingHelp';
 
 const { Text } = Typography;
 
@@ -51,7 +52,11 @@ const LiveStats: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={12} xl={6}>
         <StatCard
-          title={`Level, ${analyzer.meterWeighting}-weighted`}
+          title={
+            <>
+              Level, {analyzer.meterWeighting}-weighted <WeightingHelp />
+            </>
+          }
           value={
             <>
               {formatDb(live?.level)} <Text type="secondary">{unit}</Text>

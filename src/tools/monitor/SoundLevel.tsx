@@ -5,6 +5,7 @@ import { Weighting, WEIGHTINGS, weightedLevel } from '../rta/dsp/weighting';
 import { useAppDispatch, useDisplayUnit, useRtaState } from '../rta/hooks';
 import { setAnalyzer } from '../rta/slice';
 import { formatDb } from '@utils';
+import WeightingHelp from '../rta/components/WeightingHelp';
 
 /** The weighted sound level, in dB SPL once calibrated */
 const SoundLevel: React.FC = () => {
@@ -19,7 +20,11 @@ const SoundLevel: React.FC = () => {
   return (
     <div style={{ textAlign: 'center' }}>
       <Statistic
-        title={`Sound level, ${meterWeighting}`}
+        title={
+          <>
+            Sound level, {meterWeighting} <WeightingHelp />
+          </>
+        }
         value={running ? formatDb(level) : '–'}
         suffix={unit}
         valueStyle={{ fontVariantNumeric: 'tabular-nums' }}
