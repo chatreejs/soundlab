@@ -80,7 +80,7 @@ const Monitor: React.FC = () => {
   if (!wide) {
     return (
       <>
-        <ToolHeader icon={<SoundOutlined />} name="RTA monitor" />
+        <ToolHeader icon={<SoundOutlined />} name="RTA" />
         <Flex vertical gap="middle">
           <MicBar meter={false} />
           <Panel size="small" title="RTA" style={{ height: phone ? 360 : 440 }}>
@@ -106,7 +106,7 @@ const Monitor: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<SoundOutlined />} name="RTA monitor" />
+      <ToolHeader icon={<SoundOutlined />} name="RTA" />
       <Flex vertical gap="middle">
         <MicBar meter={false} />
         <Flex ref={area} gap="middle" style={height ? { height } : undefined}>

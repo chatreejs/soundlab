@@ -27,7 +27,7 @@ export interface ISoundLabTool {
 export const TOOLS: ISoundLabTool[] = [
   {
     key: 'monitor',
-    name: 'RTA monitor',
+    name: 'RTA',
     description:
       'Watch sound live: a real-time analyzer, a spectrogram of the last 10 seconds and an input level meter with a clip light.',
     icon: <SoundOutlined />,
@@ -35,7 +35,7 @@ export const TOOLS: ISoundLabTool[] = [
   },
   {
     key: 'spl',
-    name: 'SPL meter',
+    name: 'SPL',
     description:
       'Log sound level over time: Fast, Slow, peak and rolling Leq in Z, A or C, with a limit, history charts, L10/L50/L90 and CSV export.',
     icon: <DashboardOutlined />,
@@ -43,7 +43,7 @@ export const TOOLS: ISoundLabTool[] = [
   },
   {
     key: 'rta',
-    name: 'Monitor calibration',
+    name: 'Calibrate Speaker',
     description:
       'Calibrate monitor speakers: measure loudness and the frequency curve from your mic, with a signal generator, a target curve and snapshots to compare.',
     icon: <ControlOutlined />,

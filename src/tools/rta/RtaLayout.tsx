@@ -22,7 +22,7 @@ const RtaLayout: React.FC = () => (
   <>
     <ToolHeader
       icon={<ControlOutlined />}
-      name="Monitor calibration"
+      name="Calibrate Speaker"
       pages={PAGES}
     />
     <Outlet />

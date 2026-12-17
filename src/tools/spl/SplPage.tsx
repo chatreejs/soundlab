@@ -23,7 +23,7 @@ const SplPage: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<DashboardOutlined />} name="SPL meter" />
+      <ToolHeader icon={<DashboardOutlined />} name="SPL" />
       <Flex vertical gap="middle">
         <MicBar meter={false} />
         {error && <Alert type="error" showIcon message={error} />}
