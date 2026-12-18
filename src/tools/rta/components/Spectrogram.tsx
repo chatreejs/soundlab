@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 import { useFrameListener } from '../audio/engineContext';
 import { MAJOR_TICKS, MONITOR_PLOT_MARGIN } from '../chartOptions';
-import { bandsFor, formatFrequency, toDb } from '../dsp/bands';
+import { bandsFor, toDb } from '../dsp/bands';
 import { baseWeightGains } from '../dsp/weighting';
 import { useDisplayUnit, useRtaState } from '../hooks';
 import {
@@ -128,8 +128,8 @@ const Spectrogram: React.FC = () => {
   });
 
   const x = (f: number) => ((Math.log10(f) - minLog) / (maxLog - minLog)) * 100;
-  const ticks = MAJOR_TICKS.filter((f) => {
-    const at = x(f);
+  const ticks = MAJOR_TICKS.filter(({ frequency }) => {
+    const at = x(frequency);
     return at >= 0 && at <= 100;
   });
 
@@ -163,12 +163,16 @@ const Spectrogram: React.FC = () => {
           marginRight: MONITOR_PLOT_MARGIN.right,
         }}
       >
-        {ticks.map((f) => (
+        {ticks.map(({ frequency, label }) => (
           <Label
-            key={f}
-            style={{ left: `${x(f)}%`, top: 3, transform: 'translateX(-50%)' }}
+            key={label}
+            style={{
+              left: `${x(frequency)}%`,
+              top: 3,
+              transform: 'translateX(-50%)',
+            }}
           >
-            {formatFrequency(f, 2)}
+            {label}
           </Label>
         ))}
       </div>

@@ -3,7 +3,7 @@ import type Highcharts from 'highcharts';
 import { pointColor } from '@components';
 import { GRID_COLOR } from '@config';
 import { formatDb } from '@utils';
-import { formatFrequency, IBand } from './dsp/bands';
+import { bandsFor, IBand } from './dsp/bands';
 
 /**
  * Charts plot log10(frequency) on a linear axis. Fractional-octave bands are
@@ -17,13 +17,21 @@ import { formatFrequency, IBand } from './dsp/bands';
  */
 export const MONITOR_PLOT_MARGIN = { left: 64, right: 16 };
 
-export const MAJOR_TICKS = [
-  20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000,
-];
+/**
+ * The labelled ticks are the octave band centers, with the names a graphic
+ * EQ uses, such as 31.5, 63 and 125. Each label is under its octave column.
+ */
+export const MAJOR_TICKS = bandsFor(1).map(({ center, label }) => ({
+  frequency: center,
+  label,
+}));
 
-const MINOR_TICKS = [1, 10, 100, 1000].flatMap((decade) =>
-  [3, 4, 6, 7, 8, 9].map((m) => m * 10 * decade),
-);
+/** Grid lines at the third-octave centers between the octaves */
+const MINOR_TICKS = bandsFor(3)
+  .map((band) => band.center)
+  .filter(
+    (f) => !MAJOR_TICKS.some((t) => Math.abs(t.frequency / f - 1) < 0.01),
+  );
 
 export const frequencyAxis = (bands: IBand[]): Highcharts.XAxisOptions => {
   const min = Math.log10(bands[0].low);
@@ -38,7 +46,9 @@ export const frequencyAxis = (bands: IBand[]): Highcharts.XAxisOptions => {
     max,
     startOnTick: false,
     endOnTick: false,
-    tickPositions: MAJOR_TICKS.filter(inRange).map(Math.log10),
+    tickPositions: MAJOR_TICKS.map((t) => t.frequency)
+      .filter(inRange)
+      .map(Math.log10),
     gridLineWidth: 1,
     gridLineColor: GRID_COLOR,
     plotLines: MINOR_TICKS.filter(inRange).map((f) => ({
@@ -49,7 +59,12 @@ export const frequencyAxis = (bands: IBand[]): Highcharts.XAxisOptions => {
     })),
     labels: {
       formatter() {
-        return formatFrequency(10 ** Number(this.value), 2);
+        const value = Number(this.value);
+        return (
+          MAJOR_TICKS.find(
+            (t) => Math.abs(Math.log10(t.frequency) - value) < 1e-9,
+          )?.label ?? ''
+        );
       },
     },
     title: { text: 'Frequency (Hz)' },
