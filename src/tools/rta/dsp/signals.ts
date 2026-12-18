@@ -38,11 +38,11 @@ export const DEFAULT_SIGNAL: ISignalSettings = {
 };
 
 export const SIGNAL_TYPES: { value: SignalType; label: string }[] = [
-  { value: 'pink', label: 'Pink' },
-  { value: 'white', label: 'White' },
-  { value: 'sine', label: 'Sine' },
-  { value: 'sweep', label: 'Sweep' },
-  { value: 'lr', label: 'L/R' },
+  { value: 'pink', label: 'Pink noise' },
+  { value: 'white', label: 'White noise' },
+  { value: 'sine', label: 'Sine tone' },
+  { value: 'sweep', label: 'Sine sweep' },
+  { value: 'lr', label: 'Left/right check' },
 ];
 
 /** Tones put all their power at one frequency, so they start quieter than noise */

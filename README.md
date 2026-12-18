@@ -57,12 +57,12 @@ A browser only sees dBFS. Four short steps set the mic up: place the mic and a s
 A real-time analyzer for calibrating monitor speakers with a microphone. It has these parts.
 
 - **Analyzer.** A live spectrum at 1/1, 1/3, 1/6, 1/12, 1/24 or 1/48 octave, with None, Fast, Slow or infinite averaging, peak hold and Z, A or C weighting. Readouts show the overall level, the averaging time and how far the curve is from the target, as RMS, bands within tolerance and the worst band. A deviation chart under the spectrum draws each band green inside the tolerance and orange outside it.
-- **Signal generator.** Plays through the left, right or both speakers, at a level in dBFS:
+- **Signal generator.** Pick the signal from a dropdown. It plays through the left, right or both speakers, at a level in dBFS:
   - Pink noise, full range, 500 Hz to 2 kHz for level matching, 30 to 80 Hz for a subwoofer, or one octave or third around any band center.
   - White noise.
   - A sine tone from 20 Hz to 20 kHz, for rattles, room modes and the subwoofer crossover.
   - A log sweep from 20 Hz to 20 kHz over 5, 10 or 20 seconds.
-  - L/R, pink noise that steps left, right and both, with a light that shows which side should be playing.
+  - Left/right check, pink noise that steps left, right and both, with a light that shows which side should be playing.
   - Noise can play as separate, uncorrelated noise on each speaker, so an off-center mic doesn't pick up a comb filter.
 - **Target.** Flat, Studio tilt and Room house presets, or a custom bass lift and treble slope, with a frequency range and a tolerance. The target either follows the measured level over a frequency range or sits at a fixed level.
 - **Snapshots.** Capture up to 7 averaged curves and show or hide them on the analyzer. The compare chart draws them with the target, as absolute levels or relative to one snapshot. The table lists each snapshot's error against the target as MSE and RMS. Export the curves as CSV or as a JSON backup.

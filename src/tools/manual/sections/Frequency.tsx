@@ -611,10 +611,10 @@ const Frequency: React.FC = () => (
         few sweeps also build up a rough frequency curve.
       </Paragraph>
       <Paragraph>
-        <Text strong>L/R</Text> plays pink noise on the left, then the right,
-        then both, and lights up which one it means to play. If what you hear
-        doesn&apos;t match the light, the cables are swapped; if one side sounds
-        quieter, the levels differ.
+        <Text strong>Left/right check</Text> plays pink noise on the left, then
+        the right, then both, and lights up which one it means to play. If what
+        you hear doesn&apos;t match the light, the cables are swapped; if one
+        side sounds quieter, the levels differ.
       </Paragraph>
       <Paragraph>
         <Text strong>Separate noise for each speaker.</Text> When both speakers

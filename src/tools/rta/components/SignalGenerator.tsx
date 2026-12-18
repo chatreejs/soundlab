@@ -1,4 +1,8 @@
-import { faCirclePause, faCirclePlay } from '@fortawesome/free-solid-svg-icons';
+import {
+  faCirclePause,
+  faCirclePlay,
+  faTriangleExclamation,
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Button,
@@ -250,11 +254,11 @@ const SignalGenerator: React.FC = () => {
       }
     >
       <Space direction="vertical" style={{ width: '100%' }}>
-        <Segmented<SignalType>
-          block
+        <Select<SignalType>
           options={SIGNAL_TYPES}
           value={type}
           onChange={changeType}
+          style={{ width: '100%' }}
         />
         <Text type="secondary" style={{ fontSize: 13 }}>
           {DESCRIPTIONS[type]}
@@ -300,11 +304,21 @@ const SignalGenerator: React.FC = () => {
             onChange={(level) => dispatch(setSignal({ level }))}
           />
         </div>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          {isTone(type)
-            ? 'A loud pure tone can damage a tweeter, and a loud low tone a woofer. Start quiet and turn up slowly.'
-            : 'Turn the amplifier or interface down before you press Play, then bring it up slowly.'}
-        </Text>
+        {isTone(type) ? (
+          <Text type="danger" style={{ fontSize: 12 }}>
+            <FontAwesomeIcon
+              icon={faTriangleExclamation}
+              style={{ marginRight: 6 }}
+            />
+            A loud pure tone can damage a tweeter, and a loud low tone a woofer.
+            Start quiet and turn up slowly.
+          </Text>
+        ) : (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Turn the amplifier or interface down before you press Play, then
+            bring it up slowly.
+          </Text>
+        )}
       </Space>
     </Card>
   );
