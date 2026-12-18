@@ -378,25 +378,24 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
       }
     >
       <Flex wrap gap="small" align="center" style={{ marginBottom: 8 }}>
-        <Segmented<Resolution>
-          aria-label="Resolution in octaves"
-          options={RESOLUTIONS.map((r) => ({ label: `1/${r}`, value: r }))}
-          value={resolution}
-          onChange={(value) => dispatch(setAnalyzer({ resolution: value }))}
-        />
-        <Space.Compact>
+        <Space size={4}>
+          <Text type="secondary">Bands</Text>
+          <Segmented<Resolution>
+            aria-label="Resolution in octaves"
+            options={RESOLUTIONS.map((r) => ({ label: `1/${r}`, value: r }))}
+            value={resolution}
+            onChange={(value) => dispatch(setAnalyzer({ resolution: value }))}
+          />
+        </Space>
+        <Space size={4}>
+          <Text type="secondary">Avg.</Text>
           <Segmented<AveragingMode>
             aria-label="Averaging"
             options={AVERAGING_OPTIONS}
             value={analyzer.averaging}
             onChange={(value) => dispatch(setAnalyzer({ averaging: value }))}
           />
-        </Space.Compact>
-        <Tooltip title="Restart averaging and peak hold">
-          <Button icon={<ReloadOutlined />} onClick={resetPeak}>
-            Reset
-          </Button>
-        </Tooltip>
+        </Space>
         <Space size={4}>
           <Switch
             size="small"
@@ -407,6 +406,11 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
             }}
           />
           <Text>Peak hold</Text>
+          <Tooltip title="Restart averaging and peak hold">
+            <Button size="small" icon={<ReloadOutlined />} onClick={resetPeak}>
+              Reset peak
+            </Button>
+          </Tooltip>
         </Space>
         <Space size={4}>
           <Text type="secondary">Weighting</Text>
