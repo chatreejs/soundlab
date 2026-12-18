@@ -10,7 +10,6 @@ import LevelMeter from '../rta/components/LevelMeter';
 import MicBar from '../rta/components/MicBar';
 import MicControl from '../rta/components/MicControl';
 import Spectrogram from '../rta/components/Spectrogram';
-import SpectrogramLegend from '../rta/components/SpectrogramLegend';
 import SpectrumPanel from '../rta/components/SpectrumPanel';
 import ToolHeader from '../rta/components/ToolHeader';
 import SoundLevel from './SoundLevel';
@@ -122,7 +121,6 @@ const Monitor: React.FC = () => {
           title="RTA"
           extra={
             <Flex align="center" gap="small">
-              <SpectrogramLegend />
               <MicControl />
               <Tooltip title="Exit fullscreen (Esc)" placement="bottomRight">
                 <Button
@@ -153,12 +151,7 @@ const Monitor: React.FC = () => {
         />
         <Flex vertical gap="middle">
           <MicBar meter={false} />
-          <Panel
-            size="small"
-            title="RTA"
-            extra={<SpectrogramLegend />}
-            style={{ height: phone ? 640 : 760 }}
-          >
+          <Panel size="small" title="RTA" style={{ height: phone ? 640 : 760 }}>
             <SpectrumPanel monitor below={<Spectrogram />} />
           </Panel>
           <Card size="small" title="Input level">
@@ -177,12 +170,7 @@ const Monitor: React.FC = () => {
       <Flex vertical gap="middle">
         <MicBar meter={false} />
         <Flex ref={area} gap="middle" style={height ? { height } : undefined}>
-          <Panel
-            size="small"
-            title="RTA"
-            extra={<SpectrogramLegend />}
-            style={{ flex: 1, minWidth: 0 }}
-          >
+          <Panel size="small" title="RTA" style={{ flex: 1, minWidth: 0 }}>
             <SpectrumPanel monitor below={<Spectrogram />} />
           </Panel>
           {inputPanel}

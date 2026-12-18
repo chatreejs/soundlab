@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Flex } from 'antd';
 import styled from 'styled-components';
 
 import { useFrameListener } from '../audio/engineContext';
 import { MAJOR_TICKS, MONITOR_PLOT_MARGIN } from '../chartOptions';
+import SpectrogramLegend from './SpectrogramLegend';
 import { bandsFor, toDb } from '../dsp/bands';
 import { baseWeightGains } from '../dsp/weighting';
 import { useDisplayUnit, useRtaState } from '../hooks';
@@ -176,6 +178,16 @@ const Spectrogram: React.FC = () => {
           </Label>
         ))}
       </div>
+      <Flex
+        justify="flex-end"
+        style={{
+          marginTop: 6,
+          marginLeft: MONITOR_PLOT_MARGIN.left,
+          marginRight: MONITOR_PLOT_MARGIN.right,
+        }}
+      >
+        <SpectrogramLegend />
+      </Flex>
     </div>
   );
 };

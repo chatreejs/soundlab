@@ -19,7 +19,7 @@ const Scale = styled.div`
   }
 `;
 
-/** Left out on a phone, so the card keeps room for its title */
+/** Left out on a phone, where the spectrogram is too narrow for it */
 const Detail = styled.span`
   @media (max-width: 575px) {
     display: none;

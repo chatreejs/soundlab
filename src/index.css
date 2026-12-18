@@ -49,6 +49,10 @@ body {
   --sl-accent-bg: #eceffd;
   --sl-grid: #ececec;
   --sl-grid-minor: #f6f6f6;
+  /* The RTA's plot. Dark mode makes it black, like the spectrogram. */
+  --sl-rta-plot: transparent;
+  --sl-rta-grid: #ececec;
+  --sl-rta-grid-minor: #f6f6f6;
   --sl-crosshair: rgba(0, 0, 0, 0.06);
   --sl-target: #191919;
   --sl-tolerance: rgba(25, 25, 25, 0.07);
@@ -75,6 +79,9 @@ body {
   --sl-accent-bg: #222a52;
   --sl-grid: #262b40;
   --sl-grid-minor: #1b1f31;
+  --sl-rta-plot: #000;
+  --sl-rta-grid: #333;
+  --sl-rta-grid-minor: #1c1c1c;
   --sl-crosshair: rgba(255, 255, 255, 0.08);
   --sl-target: #e8e9ee;
   --sl-tolerance: rgba(255, 255, 255, 0.1);

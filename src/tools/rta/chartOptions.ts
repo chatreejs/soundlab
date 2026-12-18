@@ -58,6 +58,9 @@ export const frequencyAxis = (bands: IBand[]): Highcharts.XAxisOptions => {
       zIndex: 0,
     })),
     labels: {
+      // Highcharts shortens a label wider than its slot, such as 31.5 on a
+      // phone. These labels are short, so show them in full.
+      style: { textOverflow: 'none', whiteSpace: 'nowrap' },
       formatter() {
         const value = Number(this.value);
         return (
