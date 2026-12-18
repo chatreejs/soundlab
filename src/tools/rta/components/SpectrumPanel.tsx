@@ -1,4 +1,8 @@
-import { ColumnHeightOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  faArrowsUpDown,
+  faRotateRight,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Button,
   Flex,
@@ -64,6 +68,11 @@ interface ISpectrumPanelProps {
    * `Spectrogram` lines up with it.
    */
   monitor?: boolean;
+  /**
+   * In the monitor's layout, drawn under the chart at the chart's height, for
+   * the spectrogram
+   */
+  below?: React.ReactNode;
 }
 
 /**
@@ -71,7 +80,10 @@ interface ISpectrumPanelProps {
  * the deviation from the target. It builds the charts once per settings
  * change and sends them new data 20 times a second, outside React.
  */
-const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
+const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({
+  monitor = false,
+  below,
+}) => {
   const engine = useEngine();
   const dispatch = useAppDispatch();
   const { analyzer, target: savedTarget, snapshots } = useRtaState();
@@ -407,7 +419,11 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
           />
           <Text>Peak hold</Text>
           <Tooltip title="Restart averaging and peak hold">
-            <Button size="small" icon={<ReloadOutlined />} onClick={resetPeak}>
+            <Button
+              size="small"
+              icon={<FontAwesomeIcon icon={faRotateRight} />}
+              onClick={resetPeak}
+            >
               Reset peak
             </Button>
           </Tooltip>
@@ -446,15 +462,15 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
           <Tooltip title="Fit the level axis to the curve">
             <Button
               size="small"
-              icon={<ColumnHeightOutlined />}
+              icon={<FontAwesomeIcon icon={faArrowsUpDown} />}
               onClick={fitAxis}
               aria-label="Fit the level axis"
             />
           </Tooltip>
         </Space>
       </Flex>
-      {monitor ? (
-        <div ref={chartBox} style={{ flex: 1, minHeight: 180 }}>
+      {monitor && (
+        <div ref={chartBox} style={{ flex: 1, minHeight: 160 }}>
           <HighchartsReact
             ref={spectrumRef}
             highcharts={Highcharts}
@@ -463,7 +479,11 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({ monitor = false }) => {
             containerProps={{ style: { height: '100%' } }}
           />
         </div>
-      ) : (
+      )}
+      {monitor && below && (
+        <div style={{ flex: 1, minHeight: 160, marginTop: 8 }}>{below}</div>
+      )}
+      {!monitor && (
         <HighchartsReact
           ref={spectrumRef}
           highcharts={Highcharts}

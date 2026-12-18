@@ -1,4 +1,5 @@
-import { DashboardOutlined } from '@ant-design/icons';
+import { faGauge } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Alert, Col, Flex, Row } from 'antd';
 import { Link } from 'react-router-dom';
 
@@ -23,7 +24,7 @@ const SplPage: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<DashboardOutlined />} name="SPL" />
+      <ToolHeader icon={<FontAwesomeIcon icon={faGauge} />} name="SPL" />
       <Flex vertical gap="middle">
         <MicBar meter={false} />
         {error && <Alert type="error" showIcon message={error} />}

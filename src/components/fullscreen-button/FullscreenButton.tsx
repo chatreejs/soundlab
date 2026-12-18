@@ -1,4 +1,5 @@
-import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons';
+import { faCompress, faExpand } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button, Tooltip } from 'antd';
 import { useSyncExternalStore } from 'react';
 
@@ -59,9 +60,15 @@ const FullscreenButton: React.FC = () => {
         aria-pressed={fullscreen}
         icon={
           fullscreen ? (
-            <FullscreenExitOutlined style={{ color: '#fff', fontSize: 18 }} />
+            <FontAwesomeIcon
+              icon={faCompress}
+              style={{ color: '#fff', fontSize: 18 }}
+            />
           ) : (
-            <FullscreenOutlined style={{ color: '#fff', fontSize: 18 }} />
+            <FontAwesomeIcon
+              icon={faExpand}
+              style={{ color: '#fff', fontSize: 18 }}
+            />
           )
         }
         onClick={() => void toggle()}

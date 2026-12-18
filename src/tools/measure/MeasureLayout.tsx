@@ -1,10 +1,11 @@
 import {
-  AimOutlined,
-  ExperimentOutlined,
-  FieldTimeOutlined,
-  LineChartOutlined,
-  ThunderboltOutlined,
-} from '@ant-design/icons';
+  faBolt,
+  faChartLine,
+  faClock,
+  faCrosshairs,
+  faFlask,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Col, Flex, Row } from 'antd';
 import { Outlet } from 'react-router-dom';
 
@@ -15,20 +16,36 @@ import SweepPanel from './components/SweepPanel';
 import { measurePath } from './paths';
 
 const PAGES: IToolPage[] = [
-  { key: measurePath(), label: 'Response', icon: <LineChartOutlined /> },
+  {
+    key: measurePath(),
+    label: 'Response',
+    icon: <FontAwesomeIcon icon={faChartLine} />,
+  },
   {
     key: measurePath('impulse'),
     label: 'Impulse',
-    icon: <ThunderboltOutlined />,
+    icon: <FontAwesomeIcon icon={faBolt} />,
   },
-  { key: measurePath('rt60'), label: 'RT60', icon: <FieldTimeOutlined /> },
-  { key: measurePath('delay'), label: 'Delay', icon: <AimOutlined /> },
+  {
+    key: measurePath('rt60'),
+    label: 'RT60',
+    icon: <FontAwesomeIcon icon={faClock} />,
+  },
+  {
+    key: measurePath('delay'),
+    label: 'Delay',
+    icon: <FontAwesomeIcon icon={faCrosshairs} />,
+  },
 ];
 
 /** The sweep and the measurements beside every page of the tool */
 const MeasureLayout: React.FC = () => (
   <>
-    <ToolHeader icon={<ExperimentOutlined />} name="Measure" pages={PAGES} />
+    <ToolHeader
+      icon={<FontAwesomeIcon icon={faFlask} />}
+      name="Measure"
+      pages={PAGES}
+    />
     <Flex vertical gap="middle">
       <MicBar />
       <Row gutter={[16, 16]}>

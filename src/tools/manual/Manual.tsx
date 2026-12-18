@@ -1,4 +1,5 @@
-import { BookOutlined } from '@ant-design/icons';
+import { faBook } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Anchor, Card, Col, Grid, Row, Typography } from 'antd';
 
 import ToolHeader from '../rta/components/ToolHeader';
@@ -36,7 +37,7 @@ const Manual: React.FC = () => {
   const wide = Grid.useBreakpoint().lg !== false;
   return (
     <>
-      <ToolHeader icon={<BookOutlined />} name="Manual" />
+      <ToolHeader icon={<FontAwesomeIcon icon={faBook} />} name="Manual" />
       <Row gutter={24}>
         <Col xs={24} lg={18}>
           <Card>

@@ -1,13 +1,14 @@
 import {
-  AudioMutedOutlined,
-  AudioOutlined,
-  BookOutlined,
-  BorderOutlined,
-  ControlOutlined,
-  DashboardOutlined,
-  ExperimentOutlined,
-  SoundOutlined,
-} from '@ant-design/icons';
+  faBook,
+  faChartColumn,
+  faCube,
+  faFlask,
+  faGauge,
+  faMicrophone,
+  faMicrophoneSlash,
+  faSliders,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { MANUAL_PATH } from './manual/paths';
 import { MEASURE_PATH } from './measure/paths';
@@ -50,7 +51,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'RTA',
     description:
       'See which sounds are loud and which are quiet, right now. Shows what your mic hears as a live graph from deep bass to high treble, with a picture of the last few seconds and a volume meter.',
-    icon: <SoundOutlined />,
+    icon: <FontAwesomeIcon icon={faChartColumn} />,
     path: MONITOR_PATH,
   },
   {
@@ -59,7 +60,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'SPL',
     description:
       'Check how loud a place is and whether it is safe for your ears. Shows the volume in decibels as it changes, keeps a history, and warns you when it goes over your limit.',
-    icon: <DashboardOutlined />,
+    icon: <FontAwesomeIcon icon={faGauge} />,
     path: SPL_PATH,
   },
   {
@@ -68,7 +69,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'Noise rating',
     description:
       'Check whether your room is quiet enough for recording, mixing or watching movies. Measures background noise such as air conditioning and traffic, and gives it a standard rating to compare with what studios aim for.',
-    icon: <AudioMutedOutlined />,
+    icon: <FontAwesomeIcon icon={faMicrophoneSlash} />,
     path: NOISE_PATH,
   },
   {
@@ -77,7 +78,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'Measure',
     description:
       "Find out what your speakers and room do to the sound. Plays a short tone that rises from low to high, records it, then shows the speakers' tone, the echoes, how long the room rings, and whether left and right are in time and wired the right way.",
-    icon: <ExperimentOutlined />,
+    icon: <FontAwesomeIcon icon={faFlask} />,
     path: MEASURE_PATH,
   },
   {
@@ -86,7 +87,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'Room modes',
     description:
       "Find out which bass notes your room will make too loud or too quiet, before you measure anything. Enter the room's size and it lists those notes and shows the best place for your seat.",
-    icon: <BorderOutlined />,
+    icon: <FontAwesomeIcon icon={faCube} />,
     path: ROOM_PATH,
   },
   {
@@ -95,7 +96,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'Calibrate Mic',
     description:
       'Make the app read real decibels, the same as a sound level meter. Plays a test noise, then you type what your meter shows. Every tool then shows levels in dB SPL, and a live meter lets you check the result.',
-    icon: <AudioOutlined />,
+    icon: <FontAwesomeIcon icon={faMicrophone} />,
     path: MIC_PATH,
   },
   {
@@ -104,7 +105,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'Calibrate Speaker',
     description:
       'Make your speakers sound balanced, with no bass or treble too loud or too quiet. Plays test sounds, shows how your speakers sound at your seat, and compares that with an ideal curve.',
-    icon: <ControlOutlined />,
+    icon: <FontAwesomeIcon icon={faSliders} />,
     path: CALIBRATION_TOOL_PATH,
   },
   {
@@ -112,7 +113,7 @@ export const TOOLS: ISoundLabTool[] = [
     name: 'Manual',
     description:
       'Learn how sound measurement works, in plain words. Explains decibels, loudness, bass and treble, rooms and echoes, with formulas and example charts.',
-    icon: <BookOutlined />,
+    icon: <FontAwesomeIcon icon={faBook} />,
     path: MANUAL_PATH,
   },
 ];

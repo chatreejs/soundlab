@@ -1,4 +1,5 @@
-import { PauseCircleOutlined, PlayCircleOutlined } from '@ant-design/icons';
+import { faCirclePause, faCirclePlay } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Button,
   Card,
@@ -231,7 +232,7 @@ const SignalGenerator: React.FC = () => {
           <Button
             danger
             size="small"
-            icon={<PauseCircleOutlined />}
+            icon={<FontAwesomeIcon icon={faCirclePause} />}
             onClick={() => engine.stopSignal()}
           >
             Stop
@@ -240,7 +241,7 @@ const SignalGenerator: React.FC = () => {
           <Button
             type="primary"
             size="small"
-            icon={<PlayCircleOutlined />}
+            icon={<FontAwesomeIcon icon={faCirclePlay} />}
             onClick={() => void engine.startSignal(signal)}
           >
             Play

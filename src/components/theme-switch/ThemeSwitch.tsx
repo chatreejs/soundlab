@@ -1,4 +1,5 @@
-import { MoonOutlined, SunOutlined } from '@ant-design/icons';
+import { faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Switch, Tooltip } from 'antd';
 
 import { setThemeMode, useThemeMode } from '@config';
@@ -11,8 +12,8 @@ const ThemeSwitch: React.FC = () => {
       <Switch
         checked={dark}
         onChange={(checked) => setThemeMode(checked ? 'dark' : 'light')}
-        checkedChildren={<MoonOutlined />}
-        unCheckedChildren={<SunOutlined />}
+        checkedChildren={<FontAwesomeIcon icon={faMoon} />}
+        unCheckedChildren={<FontAwesomeIcon icon={faSun} />}
         aria-label="Dark theme"
       />
     </Tooltip>

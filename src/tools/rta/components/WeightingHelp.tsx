@@ -1,4 +1,5 @@
-import { QuestionCircleOutlined } from '@ant-design/icons';
+import { faCircleQuestion } from '@fortawesome/free-regular-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button, Popover, Typography } from 'antd';
 
 const { Paragraph, Text } = Typography;
@@ -34,7 +35,10 @@ const WeightingHelp: React.FC = () => (
       size="small"
       aria-label="What Z, A and C weighting mean"
       icon={
-        <QuestionCircleOutlined style={{ color: 'var(--sl-text-tertiary)' }} />
+        <FontAwesomeIcon
+          icon={faCircleQuestion}
+          style={{ color: 'var(--sl-text-tertiary)' }}
+        />
       }
       style={{ width: 20, height: 20, minWidth: 20 }}
     />

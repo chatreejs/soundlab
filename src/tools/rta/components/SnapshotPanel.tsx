@@ -1,4 +1,5 @@
-import { CameraOutlined } from '@ant-design/icons';
+import { faCamera } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Button,
   Card,
@@ -65,7 +66,7 @@ const SnapshotPanel: React.FC = () => {
           />
           <Button
             type="primary"
-            icon={<CameraOutlined />}
+            icon={<FontAwesomeIcon icon={faCamera} />}
             disabled={mic !== 'running' || full}
             onClick={capture}
           >

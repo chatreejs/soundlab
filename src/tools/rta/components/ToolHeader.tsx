@@ -42,12 +42,14 @@ interface IToolHeaderProps {
   pages?: IToolPage[];
 }
 
-/** Shows what is running, since the mic and the signal keep playing when you switch tools */
+/**
+ * Shows when the signal keeps playing after you switch tools. The header's
+ * mic button shows whether the mic is on.
+ */
 const RunningTags: React.FC = () => {
-  const { mic, signal } = useEngineStatus();
+  const { signal } = useEngineStatus();
   return (
     <div style={{ marginLeft: 'auto' }}>
-      {mic === 'running' && <Tag color="blue">Mic on</Tag>}
       {signal && <Tag color="orange">Signal playing</Tag>}
     </div>
   );

@@ -1,4 +1,5 @@
-import { SoundOutlined } from '@ant-design/icons';
+import { faChartColumn } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Card, Divider, Flex, Grid } from 'antd';
 import { useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
@@ -65,10 +66,10 @@ const useHeightToBottom = (
 };
 
 /**
- * The live monitoring page. It shows the RTA, a spectrogram under it and the
- * input meter on the right. On wide screens it fills the window's height. On
- * narrow ones the panels stack at fixed heights, with a sideways meter under
- * the RTA.
+ * The live monitoring page. One card holds the RTA and, at the same height
+ * under it, the spectrogram, with the input meter on the right. On wide
+ * screens it fills the window's height. On narrow ones the card has a fixed
+ * height, with a sideways meter under it.
  */
 const Monitor: React.FC = () => {
   const screens = Grid.useBreakpoint();
@@ -80,25 +81,25 @@ const Monitor: React.FC = () => {
   if (!wide) {
     return (
       <>
-        <ToolHeader icon={<SoundOutlined />} name="RTA" />
+        <ToolHeader
+          icon={<FontAwesomeIcon icon={faChartColumn} />}
+          name="RTA"
+        />
         <Flex vertical gap="middle">
           <MicBar meter={false} />
-          <Panel size="small" title="RTA" style={{ height: phone ? 360 : 440 }}>
-            <SpectrumPanel monitor />
+          <Panel
+            size="small"
+            title="RTA"
+            extra={<SpectrogramLegend />}
+            style={{ height: phone ? 640 : 760 }}
+          >
+            <SpectrumPanel monitor below={<Spectrogram />} />
           </Panel>
           <Card size="small" title="Input level">
             <SoundLevel />
             <Divider style={{ margin: '12px 0' }} />
             <LevelMeter />
           </Card>
-          <Panel
-            size="small"
-            title="Spectrogram"
-            extra={<SpectrogramLegend />}
-            style={{ height: phone ? 300 : 360 }}
-          >
-            <Spectrogram />
-          </Panel>
         </Flex>
       </>
     );
@@ -106,23 +107,18 @@ const Monitor: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<SoundOutlined />} name="RTA" />
+      <ToolHeader icon={<FontAwesomeIcon icon={faChartColumn} />} name="RTA" />
       <Flex vertical gap="middle">
         <MicBar meter={false} />
         <Flex ref={area} gap="middle" style={height ? { height } : undefined}>
-          <Flex vertical gap="middle" style={{ flex: 1, minWidth: 0 }}>
-            <Panel size="small" title="RTA" style={{ flex: 3 }}>
-              <SpectrumPanel monitor />
-            </Panel>
-            <Panel
-              size="small"
-              title="Spectrogram"
-              extra={<SpectrogramLegend />}
-              style={{ flex: 2 }}
-            >
-              <Spectrogram />
-            </Panel>
-          </Flex>
+          <Panel
+            size="small"
+            title="RTA"
+            extra={<SpectrogramLegend />}
+            style={{ flex: 1, minWidth: 0 }}
+          >
+            <SpectrumPanel monitor below={<Spectrogram />} />
+          </Panel>
           <Panel
             size="small"
             title="Input level"

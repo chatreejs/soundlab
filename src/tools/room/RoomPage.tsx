@@ -1,4 +1,5 @@
-import { BorderOutlined } from '@ant-design/icons';
+import { faCube } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Col, Flex, Row } from 'antd';
 import { useMemo } from 'react';
 
@@ -32,7 +33,7 @@ const RoomPage: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<BorderOutlined />} name="Room modes" />
+      <ToolHeader icon={<FontAwesomeIcon icon={faCube} />} name="Room modes" />
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
           <Flex vertical gap="middle">

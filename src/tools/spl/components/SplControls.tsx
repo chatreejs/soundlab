@@ -1,4 +1,5 @@
-import { DownloadOutlined, ReloadOutlined } from '@ant-design/icons';
+import { faDownload, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button, Card, Flex, InputNumber, Popconfirm, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 
@@ -104,10 +105,12 @@ const SplControls: React.FC = () => {
             okText="Reset"
             onConfirm={() => meter.reset()}
           >
-            <Button icon={<ReloadOutlined />}>Reset</Button>
+            <Button icon={<FontAwesomeIcon icon={faRotateRight} />}>
+              Reset
+            </Button>
           </Popconfirm>
           <Button
-            icon={<DownloadOutlined />}
+            icon={<FontAwesomeIcon icon={faDownload} />}
             disabled={!log.seconds.length}
             onClick={() =>
               downloadFile(

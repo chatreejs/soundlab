@@ -1,10 +1,11 @@
 import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  UploadOutlined,
-} from '@ant-design/icons';
+  faArrowDown,
+  faArrowUp,
+  faDownload,
+  faTrashCan,
+  faUpload,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   App,
   Button,
@@ -286,7 +287,7 @@ const Snapshots: React.FC = () => {
           <Flex wrap gap="small">
             <Button
               size="small"
-              icon={<DownloadOutlined />}
+              icon={<FontAwesomeIcon icon={faDownload} />}
               disabled={!snapshots.some((s) => s.visible)}
               onClick={exportCsv}
             >
@@ -294,7 +295,7 @@ const Snapshots: React.FC = () => {
             </Button>
             <Button
               size="small"
-              icon={<DownloadOutlined />}
+              icon={<FontAwesomeIcon icon={faDownload} />}
               disabled={!snapshots.length}
               onClick={exportJson}
             >
@@ -308,7 +309,7 @@ const Snapshots: React.FC = () => {
                 return false;
               }}
             >
-              <Button size="small" icon={<UploadOutlined />}>
+              <Button size="small" icon={<FontAwesomeIcon icon={faUpload} />}>
                 Import
               </Button>
             </Upload>
@@ -322,7 +323,7 @@ const Snapshots: React.FC = () => {
               <Button
                 size="small"
                 danger
-                icon={<DeleteOutlined />}
+                icon={<FontAwesomeIcon icon={faTrashCan} />}
                 disabled={!snapshots.length}
               >
                 Delete all
@@ -446,7 +447,7 @@ const Snapshots: React.FC = () => {
                   <Button
                     type="text"
                     size="small"
-                    icon={<ArrowUpOutlined />}
+                    icon={<FontAwesomeIcon icon={faArrowUp} />}
                     aria-label="Move up"
                     disabled={i === 0}
                     onClick={() =>
@@ -456,7 +457,7 @@ const Snapshots: React.FC = () => {
                   <Button
                     type="text"
                     size="small"
-                    icon={<ArrowDownOutlined />}
+                    icon={<FontAwesomeIcon icon={faArrowDown} />}
                     aria-label="Move down"
                     disabled={i === snapshots.length - 1}
                     onClick={() =>
@@ -476,7 +477,7 @@ const Snapshots: React.FC = () => {
                       type="text"
                       size="small"
                       danger
-                      icon={<DeleteOutlined />}
+                      icon={<FontAwesomeIcon icon={faTrashCan} />}
                       aria-label="Delete"
                     />
                   </Popconfirm>

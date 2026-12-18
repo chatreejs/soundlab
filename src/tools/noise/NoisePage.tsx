@@ -1,9 +1,10 @@
 import {
-  AudioMutedOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+  faCirclePause,
+  faCirclePlay,
+  faMicrophoneSlash,
+  faRotateRight,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Alert,
   Button,
@@ -104,7 +105,10 @@ const NoisePage: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<AudioMutedOutlined />} name="Noise rating" />
+      <ToolHeader
+        icon={<FontAwesomeIcon icon={faMicrophoneSlash} />}
+        name="Noise rating"
+      />
       <Flex vertical gap="middle">
         <MicBar />
         {!calibrated && (
@@ -155,7 +159,11 @@ const NoisePage: React.FC = () => {
                 <Button
                   type={running ? 'default' : 'primary'}
                   icon={
-                    running ? <PauseCircleOutlined /> : <PlayCircleOutlined />
+                    running ? (
+                      <FontAwesomeIcon icon={faCirclePause} />
+                    ) : (
+                      <FontAwesomeIcon icon={faCirclePlay} />
+                    )
                   }
                   disabled={!micOn}
                   onClick={() => setRunning((r) => !r)}
@@ -163,7 +171,7 @@ const NoisePage: React.FC = () => {
                   {running ? 'Pause' : snapshot.frames ? 'Continue' : 'Measure'}
                 </Button>
                 <Button
-                  icon={<ReloadOutlined />}
+                  icon={<FontAwesomeIcon icon={faRotateRight} />}
                   disabled={!snapshot.frames}
                   onClick={reset}
                 >

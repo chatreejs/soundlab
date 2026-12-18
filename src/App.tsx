@@ -1,4 +1,5 @@
-import { HomeOutlined, MenuOutlined } from '@ant-design/icons';
+import { faBars, faHouse } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   App as AntApp,
   Button,
@@ -27,6 +28,7 @@ import {
 } from '@config';
 import AppRoutes from './AppRoutes';
 import { SECTIONS, TOOLS, toolsIn } from './tools';
+import { EngineProvider, MicControl } from './tools/rta';
 import type { ISoundLabTool } from './tools';
 
 const { Header, Sider, Content, Footer } = Layout;
@@ -81,7 +83,7 @@ const toolItem = (tool: ISoundLabTool): NavItem => ({
  * A collapsed menu has no room for titles, so it shows dividers instead.
  */
 const navItems = (collapsed: boolean): NavItem[] => [
-  { key: '/', label: 'Home', icon: <HomeOutlined /> },
+  { key: '/', label: 'Home', icon: <FontAwesomeIcon icon={faHouse} /> },
   ...SECTIONS.flatMap(({ key, name }): NavItem[] => {
     const children = toolsIn(key).map(toolItem);
     return collapsed
@@ -139,7 +141,12 @@ const AppLayout: React.FC = () => {
           <Button
             type="text"
             aria-label="Open menu"
-            icon={<MenuOutlined style={{ color: '#fff', fontSize: 18 }} />}
+            icon={
+              <FontAwesomeIcon
+                icon={faBars}
+                style={{ color: '#fff', fontSize: 18 }}
+              />
+            }
             onClick={() => setDrawerOpen(true)}
           />
         )}
@@ -152,9 +159,10 @@ const AppLayout: React.FC = () => {
             marginLeft: 'auto',
             display: 'flex',
             alignItems: 'center',
-            gap: 12,
+            gap: narrow ? 4 : 12,
           }}
         >
+          <MicControl />
           <ThemeSwitch />
           <FullscreenButton />
         </div>
@@ -234,7 +242,11 @@ const App: React.FC = () => {
       <Provider store={store}>
         <PersistGate loading={<Spin fullscreen />} persistor={persistor}>
           <AntApp>
-            <AppLayout />
+            {/* One audio engine for every tool and the header, so the mic
+                stays on when switching */}
+            <EngineProvider>
+              <AppLayout />
+            </EngineProvider>
           </AntApp>
         </PersistGate>
       </Provider>

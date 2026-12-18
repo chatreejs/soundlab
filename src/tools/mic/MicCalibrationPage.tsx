@@ -1,13 +1,14 @@
 import {
-  AimOutlined,
-  AudioOutlined,
-  CaretRightOutlined,
-  CheckCircleOutlined,
-  CheckOutlined,
-  MinusOutlined,
-  PauseOutlined,
-  PlusOutlined,
-} from '@ant-design/icons';
+  faCheck,
+  faCircleCheck,
+  faCrosshairs,
+  faMicrophone,
+  faMinus,
+  faPause,
+  faPlay,
+  faPlus,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Alert,
   Button,
@@ -77,14 +78,14 @@ const MicButton: React.FC = () => {
   if (mic === 'running') {
     return (
       <Text type="success">
-        <CheckCircleOutlined /> Mic is on
+        <FontAwesomeIcon icon={faCircleCheck} /> Mic is on
       </Text>
     );
   }
   return (
     <Button
       type="primary"
-      icon={<AudioOutlined />}
+      icon={<FontAwesomeIcon icon={faMicrophone} />}
       loading={mic === 'starting'}
       onClick={() => void engine.start(analyzer.deviceId)}
     >
@@ -116,11 +117,18 @@ const TestNoise: React.FC = () => {
     <Flex vertical gap="small" style={{ maxWidth: 420 }}>
       <div>
         {playing ? (
-          <Button icon={<PauseOutlined />} onClick={() => engine.stopSignal()}>
+          <Button
+            icon={<FontAwesomeIcon icon={faPause} />}
+            onClick={() => engine.stopSignal()}
+          >
             Stop noise
           </Button>
         ) : (
-          <Button type="primary" icon={<CaretRightOutlined />} onClick={play}>
+          <Button
+            type="primary"
+            icon={<FontAwesomeIcon icon={faPlay} />}
+            onClick={play}
+          >
             Play test noise
           </Button>
         )}
@@ -130,7 +138,7 @@ const TestNoise: React.FC = () => {
         <Button
           size="small"
           aria-label="1 dB quieter"
-          icon={<MinusOutlined />}
+          icon={<FontAwesomeIcon icon={faMinus} />}
           disabled={signal.level <= MIN_TEST_LEVEL}
           onClick={() => setLevel(signal.level - 1)}
         />
@@ -146,7 +154,7 @@ const TestNoise: React.FC = () => {
         <Button
           size="small"
           aria-label="1 dB louder"
-          icon={<PlusOutlined />}
+          icon={<FontAwesomeIcon icon={faPlus} />}
           disabled={signal.level >= MAX_TEST_LEVEL}
           onClick={() => setLevel(signal.level + 1)}
         />
@@ -305,7 +313,7 @@ const MicCalibrationPage: React.FC = () => {
             />
             <Button
               type="primary"
-              icon={<AimOutlined />}
+              icon={<FontAwesomeIcon icon={faCrosshairs} />}
               disabled={proposed === null}
               onClick={() => {
                 dispatch(calibrate({ offset: proposed, weighting, reference }));
@@ -338,7 +346,10 @@ const MicCalibrationPage: React.FC = () => {
 
   return (
     <>
-      <ToolHeader icon={<AudioOutlined />} name="Calibrate Mic" />
+      <ToolHeader
+        icon={<FontAwesomeIcon icon={faMicrophone} />}
+        name="Calibrate Mic"
+      />
       <Flex vertical gap="middle">
         <MicBar />
         <Row gutter={[16, 16]}>
@@ -407,7 +418,7 @@ const MicCalibrationPage: React.FC = () => {
                     ) : (
                       <Button
                         type="primary"
-                        icon={<CheckOutlined />}
+                        icon={<FontAwesomeIcon icon={faCheck} />}
                         disabled={!done}
                         onClick={() => {
                           engine.stopSignal();

@@ -1,4 +1,5 @@
-import { UndoOutlined } from '@ant-design/icons';
+import { faRotateLeft } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Button,
   Card,
@@ -128,7 +129,7 @@ const Target: React.FC = () => {
           extra={
             <Button
               size="small"
-              icon={<UndoOutlined />}
+              icon={<FontAwesomeIcon icon={faRotateLeft} />}
               onClick={() => dispatch(resetTarget())}
             >
               Reset

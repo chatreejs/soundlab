@@ -1,4 +1,5 @@
-import { ExperimentOutlined } from '@ant-design/icons';
+import { faFlask } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Alert,
   Button,
@@ -89,7 +90,7 @@ const SweepPanel: React.FC = () => {
         ) : (
           <Button
             type="primary"
-            icon={<ExperimentOutlined />}
+            icon={<FontAwesomeIcon icon={faFlask} />}
             disabled={!micOn}
             onClick={() => void measurer.measure(settings)}
           >

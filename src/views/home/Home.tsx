@@ -1,4 +1,5 @@
-import { ExperimentOutlined, RightOutlined } from '@ant-design/icons';
+import { faChevronRight, faFlask } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Card, Col, Row, Space, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
@@ -34,7 +35,8 @@ const ToolTile: React.FC<{ tool: ISoundLabTool }> = ({ tool }) => {
           <ToolIcon>{tool.icon}</ToolIcon>
           <div>
             <Title level={4} style={{ margin: 0 }}>
-              {tool.name} <RightOutlined style={{ fontSize: 14 }} />
+              {tool.name}{' '}
+              <FontAwesomeIcon icon={faChevronRight} style={{ fontSize: 14 }} />
             </Title>
             <Paragraph type="secondary" style={{ margin: '4px 0 0' }}>
               {tool.description}
@@ -85,7 +87,7 @@ const Home: React.FC = () => (
           <Card style={{ height: '100%', borderStyle: 'dashed' }}>
             <Space align="start" size="middle">
               <ToolIcon $muted>
-                <ExperimentOutlined />
+                <FontAwesomeIcon icon={faFlask} />
               </ToolIcon>
               <div>
                 <Title level={4} type="secondary" style={{ margin: 0 }}>

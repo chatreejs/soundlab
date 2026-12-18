@@ -1,4 +1,5 @@
-import { DeleteOutlined, DownloadOutlined } from '@ant-design/icons';
+import { faDownload, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   Button,
   Card,
@@ -96,7 +97,7 @@ const MeasurementList: React.FC = () => {
                 <Button
                   size="small"
                   type="text"
-                  icon={<DownloadOutlined />}
+                  icon={<FontAwesomeIcon icon={faDownload} />}
                   onClick={() => exportWav(m)}
                 />
               </Tooltip>
@@ -105,7 +106,7 @@ const MeasurementList: React.FC = () => {
                   size="small"
                   type="text"
                   danger
-                  icon={<DeleteOutlined />}
+                  icon={<FontAwesomeIcon icon={faTrashCan} />}
                   onClick={() => measurer.remove(m.id)}
                 />
               </Tooltip>
