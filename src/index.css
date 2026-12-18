@@ -95,3 +95,9 @@ body {
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* A fullscreen chart has the browser's black backdrop behind it, which hides
+   its labels. Give it the page's surface color. */
+:fullscreen:has(> .highcharts-container) {
+  background: var(--sl-surface);
+}

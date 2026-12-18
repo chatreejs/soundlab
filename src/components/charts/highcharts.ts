@@ -61,6 +61,33 @@ Highcharts.setOptions({
   },
 });
 
+/**
+ * "View in full screen" in the chart menu sizes the chart from its options,
+ * so a chart with a set height keeps its old size, and so does the RTA's
+ * chart, which SpectrumPanel sizes itself. While a chart is fullscreen, this
+ * resizes it to its element whenever the element changes size, which
+ * includes the browser's fullscreen animation. Highcharts restores the old
+ * size when fullscreen ends.
+ */
+let fullscreenObserver: ResizeObserver | null = null;
+
+const followFullscreenChart = () => {
+  fullscreenObserver?.disconnect();
+  fullscreenObserver = null;
+  const element = document.fullscreenElement;
+  const chart = Highcharts.charts.find(
+    (c) => c?.container.parentElement === element,
+  );
+  if (!element || !chart) return;
+  fullscreenObserver = new ResizeObserver(() => {
+    if (element.clientWidth && element.clientHeight) {
+      chart.setSize(element.clientWidth, element.clientHeight, false);
+    }
+  });
+  fullscreenObserver.observe(element);
+};
+document.addEventListener('fullscreenchange', followFullscreenChart);
+
 export { Highcharts };
 
 /** Returns a point's color. Our series use plain colors, never gradients or patterns. */

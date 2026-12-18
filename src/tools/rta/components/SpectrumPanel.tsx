@@ -355,10 +355,18 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({
     // `reflow` keeps the first height when the box starts at zero, so set the
     // size directly
     const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      if (width && height) {
-        spectrumRef.current?.chart.setSize(width, height, false);
+      const chart = spectrumRef.current?.chart;
+      // While the chart is fullscreen, `components/charts` sizes it to the
+      // screen. macOS resizes the window after going fullscreen, and this
+      // box's new size must not shrink the chart back.
+      if (
+        !chart ||
+        document.fullscreenElement === chart.container.parentElement
+      ) {
+        return;
       }
+      const { width, height } = entry.contentRect;
+      if (width && height) chart.setSize(width, height, false);
     });
     observer.observe(box);
     return () => observer.disconnect();
