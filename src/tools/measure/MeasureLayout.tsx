@@ -4,6 +4,7 @@ import {
   faClock,
   faCrosshairs,
   faFlask,
+  faWater,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Col, Flex, Row } from 'antd';
@@ -30,6 +31,11 @@ const PAGES: IToolPage[] = [
     key: measurePath('rt60'),
     label: 'RT60',
     icon: <FontAwesomeIcon icon={faClock} />,
+  },
+  {
+    key: measurePath('waterfall'),
+    label: 'Waterfall',
+    icon: <FontAwesomeIcon icon={faWater} />,
   },
   {
     key: measurePath('delay'),

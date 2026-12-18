@@ -9,7 +9,7 @@ export type Point = [number, number];
  */
 const MIN_PRE_PEAK_MS = 1;
 const MAX_PRE_PEAK_MS = 125;
-/** Output points per octave, from 20 Hz to 20 kHz */
+/** Output points per octave */
 const POINTS_PER_OCTAVE = 48;
 
 /**
@@ -58,18 +58,17 @@ export const windowed = (
 };
 
 /**
- * The frequency response in dB at 1/48-octave points from 20 Hz to 20 kHz.
+ * The spectrum of `part` in dB at 1/48-octave points from `low` to `high`.
  * With smoothing, each point is the mean power over 1/N octave around it, as
  * the RTA's bands are.
  */
-export const frequencyResponse = (
-  ir: ArrayLike<number>,
-  peak: number,
+export const spectrumPoints = (
+  part: ArrayLike<number>,
   sampleRate: number,
-  ms: number,
   smoothing: number,
+  low = 20,
+  high = 20000,
 ): Point[] => {
-  const part = windowed(ir, peak, sampleRate, ms);
   // Zero padding past the window gives smooth curves on screen
   const size = nextPowerOfTwo(Math.max(part.length, sampleRate / 2));
   const { re, im } = realFft(part, size);
@@ -87,13 +86,13 @@ export const frequencyResponse = (
     return a + (b - a) * t;
   };
 
-  const count = Math.round(Math.log2(1000) * POINTS_PER_OCTAVE);
+  const count = Math.round(Math.log2(high / low) * POINTS_PER_OCTAVE);
+  const half = smoothing ? 2 ** (1 / (2 * smoothing)) : 1;
   const points: Point[] = [];
   for (let i = 0; i <= count; i++) {
-    const f = 20 * 2 ** (i / POINTS_PER_OCTAVE);
+    const f = low * 2 ** (i / POINTS_PER_OCTAVE);
     if (f >= sampleRate / 2) break;
     let power: number;
-    const half = smoothing ? 2 ** (1 / (2 * smoothing)) : 1;
     const from = Math.ceil(f / half / binHz);
     const to = Math.min(bins - 1, Math.floor((f * half) / binHz));
     if (smoothing && to >= from) {
@@ -105,3 +104,13 @@ export const frequencyResponse = (
   }
   return points;
 };
+
+/** The frequency response in dB from 20 Hz to 20 kHz, cut by `windowed` */
+export const frequencyResponse = (
+  ir: ArrayLike<number>,
+  peak: number,
+  sampleRate: number,
+  ms: number,
+  smoothing: number,
+): Point[] =>
+  spectrumPoints(windowed(ir, peak, sampleRate, ms), sampleRate, smoothing);

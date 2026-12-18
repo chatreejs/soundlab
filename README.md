@@ -2,7 +2,7 @@
 
 Audio measurement tools in the browser, built with React 19, TypeScript, Vite, Ant Design 5, Redux Toolkit with `redux-persist`, and Highcharts. Audio never leaves your machine, and the app keeps its settings in localStorage.
 
-The tools share one audio engine, so the mic and the signal generator keep running when you switch between them. The menu groups them as Live monitoring (RTA, SPL, Noise rating), Room measurement (Measure, Room modes) and Calibration (Calibrate Mic, Calibrate Speaker), with the Manual last.
+The tools share one audio engine, so the mic and the signal generator keep running when you switch between them. The menu groups them as Live monitoring (RTA, SPL, Noise rating), Room measurement (Measure, EQ suggestions, Room modes, Speaker placement) and Calibration (Calibrate Mic, Calibrate Speaker), with the Manual last.
 
 ## RTA (`/rta`)
 
@@ -18,15 +18,19 @@ An audio worklet filters every sample through digital A and C weighting filters 
 
 ## Measure (`/measure`)
 
-Plays a log sine sweep from 20 Hz to 20 kHz on the left, right or both speakers while it records the mic, then divides the recording's spectrum by the sweep's to get the impulse response. Three pages show what follows from it:
+Plays a log sine sweep from 20 Hz to 20 kHz on the left, right or both speakers while it records the mic, then divides the recording's spectrum by the sweep's to get the impulse response. Five pages show what follows from it:
 
 - **Response.** The frequency response with a 500, 100 or 20 ms window, or a 5 ms gated window that shows the speaker without the room above 200 Hz, smoothed from none to 1 octave. A studio reference (flat, studio tilt or house curve, as on the RTA's target) with a ±1 to ±6 dB band sits on the first curve, and a table gives each measurement's share within the band and its RMS difference.
 - **Impulse.** The impulse responses on one time scale, in dB or linear, so arrival times and reflections compare.
 - **RT60.** EDT, T20 and T30 per octave from 63 Hz to 8 kHz, from Schroeder decay curves. A time needs the decay 10 dB clear of the noise below its fit, as ISO 3382 asks. The mid-band value can go to the room mode calculator. A shaded band shows the ITU-R BS.1116 / EBU Tech 3276 studio range for the room size set in Room modes.
+- **Waterfall.** The spectral decay: the spectrum in 30 slices from the first sound to 100–500 ms later, for the bass, up to 1 kHz or the full range, with the axial modes from Room modes marked. A table lists the notes that take longest to fall 20 dB, the room mode each one matches, and whether it rings longer than the studio reverb time allows.
+- **Delay.** Compares the speakers measured one at a time: when each arrives, how much further away it is, its level and its polarity, with the delay to set on each. Below 150 Hz compares only the bass, to line up a subwoofer with the mains.
 
 Measurements stay until the page reloads, and each one downloads as a 32-bit float WAV that REW and other tools open. The delay shown includes the device's own audio delay, so it compares between measurements but isn't the distance alone.
 
-- **Delay.** Compares the speakers measured one at a time: when each arrives, how much further away it is, its level and its polarity, with the delay to set on each. Below 150 Hz compares only the bass, to line up a subwoofer with the mains.
+## EQ suggestions (`/eq-suggestions`)
+
+Takes a measurement from Measure (500 ms window, 1/12 octave smoothing), lines up a target curve (flat, studio tilt or house curve) by the 500 Hz–2 kHz level, and fits up to 10 peaking filters between two frequencies, 20–500 Hz by default. It adds one filter at the biggest error left, adjusts its frequency, gain and Q, then adjusts every filter again. It only cuts unless boosts are turned on, and boosts stay within 1 to 6 dB. A chart shows the response before and after with the EQ curve, and the filters export as Equalizer APO lines, miniDSP biquads at 44.1, 48 or 96 kHz, or plain text.
 
 ## Noise rating (`/noise-rating`)
 
@@ -35,6 +39,10 @@ Averages the room's background noise in octave bands from 31.5 Hz to 8 kHz and r
 ## Room modes (`/room-modes`)
 
 From a rectangular room's length, width and height, lists the axial, tangential and oblique modes up to 300 Hz, marks axial modes within 5 % of each other, and gives the Schroeder frequency from the volume and reverb time. A chart shows the first four length modes from the front wall to the back with the seat on it, and how loud each one is at the seat.
+
+## Speaker placement (`/speaker-placement`)
+
+From the room size, suggests the seat at 38 % of the length and the speakers in an equilateral triangle with it, and draws the room from above. Sliders move the seat, the speakers' distance from the front wall and their spacing. A chart adds the reflections from the front wall, the side walls, the floor and the ceiling to one speaker's sound at the seat (speaker boundary interference), with the speakers 25 cm closer and further for comparison, and a table gives each surface's first dip and warns when two land within a third of an octave. The length-mode chart from Room modes is below. The room size is shared with Room modes.
 
 ## Manual (`/manual`)
 

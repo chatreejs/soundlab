@@ -6,6 +6,7 @@ import DelayView from './views/DelayView';
 import ImpulseView from './views/ImpulseView';
 import ResponseView from './views/ResponseView';
 import Rt60View from './views/Rt60View';
+import WaterfallView from './views/WaterfallView';
 
 /** Mounted at `/measure/*` */
 const MeasureRoutes: React.FC = () => (
@@ -14,6 +15,7 @@ const MeasureRoutes: React.FC = () => (
       <Route index element={<ResponseView />} />
       <Route path="impulse" element={<ImpulseView />} />
       <Route path="rt60" element={<Rt60View />} />
+      <Route path="waterfall" element={<WaterfallView />} />
       <Route path="delay" element={<DelayView />} />
       <Route path="*" element={<Navigate to={MEASURE_PATH} />} />
     </Route>

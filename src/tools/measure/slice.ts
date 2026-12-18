@@ -4,6 +4,8 @@ import type { SignalChannel } from '../rta/dsp/signals';
 import type { AlignBand } from './dsp/alignment';
 
 export type ImpulseScale = 'linear' | 'db';
+/** The waterfall's frequency range */
+export type WaterfallRange = 'bass' | 'low' | 'full';
 /** A studio reference curve on the frequency response, from the RTA's target presets */
 export type ReferenceCurve = 'off' | 'flat' | 'studio' | 'house';
 
@@ -23,6 +25,9 @@ export interface IMeasureState {
   spanMs: number;
   /** The delay page compares the full range or the bass */
   alignBand: AlignBand;
+  /** The waterfall */
+  waterfallRange: WaterfallRange;
+  waterfallSpanMs: number;
 }
 
 export const initialMeasureState: IMeasureState = {
@@ -36,6 +41,8 @@ export const initialMeasureState: IMeasureState = {
   scale: 'db',
   spanMs: 500,
   alignBand: 'full',
+  waterfallRange: 'bass',
+  waterfallSpanMs: 300,
 };
 
 const measureSlice = createSlice({

@@ -14,6 +14,7 @@ import storage from 'redux-persist/es/storage';
 
 // Import the slice file, not the tool's index. The index pulls in views that
 // import @config, which would make an import cycle.
+import eqReducer from '../tools/eq/slice';
 import measureReducer from '../tools/measure/slice';
 import roomReducer from '../tools/room/slice';
 import rtaReducer from '../tools/rta/slice';
@@ -24,7 +25,7 @@ import splReducer from '../tools/spl/slice';
  * saved under any other version, and every tool starts from its initial
  * state; there are no migrations. Versions 1 to 4 had them, so keep counting up from 5.
  */
-const STORE_VERSION = 5;
+const STORE_VERSION = 6;
 
 const persistConfig = {
   key: 'soundlab-store',
@@ -43,6 +44,7 @@ const rootReducer = combineReducers({
   spl: splReducer,
   measure: measureReducer,
   room: roomReducer,
+  eq: eqReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

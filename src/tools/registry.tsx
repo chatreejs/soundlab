@@ -1,7 +1,9 @@
 import {
   faBook,
+  faCouch,
   faChartColumn,
   faCube,
+  faFilter,
   faFlask,
   faGauge,
   faMicrophone,
@@ -10,11 +12,13 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
+import { EQ_PATH } from './eq/paths';
 import { MANUAL_PATH } from './manual/paths';
 import { MEASURE_PATH } from './measure/paths';
 import { MIC_PATH } from './mic/paths';
 import { MONITOR_PATH } from './monitor/paths';
 import { NOISE_PATH } from './noise/paths';
+import { PLACEMENT_PATH } from './placement/paths';
 import { ROOM_PATH } from './room/paths';
 import { CALIBRATION_TOOL_PATH } from './rta/paths';
 import { SPL_PATH } from './spl/paths';
@@ -82,6 +86,15 @@ export const TOOLS: ISoundLabTool[] = [
     path: MEASURE_PATH,
   },
   {
+    key: 'eq',
+    section: 'room',
+    name: 'EQ suggestions',
+    description:
+      'Get the EQ settings that fix the bass peaks Measure found. Lists the filters to set, shows the sound before and after, and saves them for Equalizer APO, a miniDSP or any parametric EQ.',
+    icon: <FontAwesomeIcon icon={faFilter} />,
+    path: EQ_PATH,
+  },
+  {
     key: 'room',
     section: 'room',
     name: 'Room modes',
@@ -89,6 +102,15 @@ export const TOOLS: ISoundLabTool[] = [
       "Find out which bass notes your room will make too loud or too quiet, before you measure anything. Enter the room's size and it lists those notes and shows the best place for your seat.",
     icon: <FontAwesomeIcon icon={faCube} />,
     path: ROOM_PATH,
+  },
+  {
+    key: 'placement',
+    section: 'room',
+    name: 'Speaker placement',
+    description:
+      'Find where your seat and speakers should go, before you measure. Enter the room size and it suggests the positions, draws them from above, and shows which bass notes the nearby walls take away.',
+    icon: <FontAwesomeIcon icon={faCouch} />,
+    path: PLACEMENT_PATH,
   },
   {
     key: 'mic',
