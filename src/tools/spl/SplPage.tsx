@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import MicBar from '../rta/components/MicBar';
 import ToolHeader from '../rta/components/ToolHeader';
 import { useDisplayUnit } from '../rta/hooks';
-import { rtaPath } from '../rta/paths';
+import { MIC_PATH } from '../mic/paths';
 import { useSplStatus } from './audio/splContext';
 import HistoryCharts from './components/HistoryCharts';
 import MeterTile from './components/MeterTile';
@@ -34,8 +34,7 @@ const SplPage: React.FC = () => {
             message={
               <>
                 Levels are in dBFS until you calibrate the mic, and the limit
-                colors are off.{' '}
-                <Link to={rtaPath('calibration')}>Calibrate</Link>
+                colors are off. <Link to={MIC_PATH}>Calibrate</Link>
               </>
             }
           />

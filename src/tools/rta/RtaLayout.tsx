@@ -1,5 +1,4 @@
 import {
-  AimOutlined,
   CameraOutlined,
   ControlOutlined,
   FundOutlined,
@@ -14,7 +13,6 @@ const PAGES: IToolPage[] = [
   { key: rtaPath(), label: 'Analyzer', icon: <FundOutlined /> },
   { key: rtaPath('target'), label: 'Target', icon: <LineChartOutlined /> },
   { key: rtaPath('snapshots'), label: 'Snapshots', icon: <CameraOutlined /> },
-  { key: rtaPath('calibration'), label: 'Calibration', icon: <AimOutlined /> },
 ];
 
 /** Monitor calibration's header and page tabs */

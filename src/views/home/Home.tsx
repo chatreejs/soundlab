@@ -3,7 +3,7 @@ import { Card, Col, Row, Space, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 
-import { TOOLS } from '../../tools';
+import { ISoundLabTool, SECTIONS, toolsIn } from '../../tools';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -25,36 +25,61 @@ const ToolCard = styled(Card)`
   cursor: pointer;
 `;
 
-const Home: React.FC = () => {
+const ToolTile: React.FC<{ tool: ISoundLabTool }> = ({ tool }) => {
   const navigate = useNavigate();
-
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      <div>
-        <Title level={2} style={{ marginBottom: 4 }}>
-          SoundLab
-        </Title>
-        <Text type="secondary">
-          Audio measurement tools. Your audio and data stay in this browser.
-        </Text>
+    <Col xs={24} md={12} xl={8}>
+      <ToolCard hoverable onClick={() => void navigate(tool.path)}>
+        <Space align="start" size="middle">
+          <ToolIcon>{tool.icon}</ToolIcon>
+          <div>
+            <Title level={4} style={{ margin: 0 }}>
+              {tool.name} <RightOutlined style={{ fontSize: 14 }} />
+            </Title>
+            <Paragraph type="secondary" style={{ margin: '4px 0 0' }}>
+              {tool.description}
+            </Paragraph>
+          </div>
+        </Space>
+      </ToolCard>
+    </Col>
+  );
+};
+
+const SectionTitle: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => (
+  <Title level={5} type="secondary" style={{ margin: '0 0 12px' }}>
+    {children}
+  </Title>
+);
+
+/** The tools as cards, under the same section titles as the menu */
+const Home: React.FC = () => (
+  <Space direction="vertical" size="large" style={{ width: '100%' }}>
+    <div>
+      <Title level={2} style={{ marginBottom: 4 }}>
+        SoundLab
+      </Title>
+      <Text type="secondary">
+        Audio measurement tools. Your audio and data stay in this browser.
+      </Text>
+    </div>
+    {SECTIONS.map(({ key, name }) => (
+      <div key={key}>
+        <SectionTitle>{name}</SectionTitle>
+        <Row gutter={[16, 16]}>
+          {toolsIn(key).map((tool) => (
+            <ToolTile key={tool.key} tool={tool} />
+          ))}
+        </Row>
       </div>
+    ))}
+    <div>
+      <SectionTitle>More</SectionTitle>
       <Row gutter={[16, 16]}>
-        {TOOLS.map((tool) => (
-          <Col key={tool.key} xs={24} md={12} xl={8}>
-            <ToolCard hoverable onClick={() => void navigate(tool.path)}>
-              <Space align="start" size="middle">
-                <ToolIcon>{tool.icon}</ToolIcon>
-                <div>
-                  <Title level={4} style={{ margin: 0 }}>
-                    {tool.name} <RightOutlined style={{ fontSize: 14 }} />
-                  </Title>
-                  <Paragraph type="secondary" style={{ margin: '4px 0 0' }}>
-                    {tool.description}
-                  </Paragraph>
-                </div>
-              </Space>
-            </ToolCard>
-          </Col>
+        {toolsIn(undefined).map((tool) => (
+          <ToolTile key={tool.key} tool={tool} />
         ))}
         <Col xs={24} md={12} xl={8}>
           <Card style={{ height: '100%', borderStyle: 'dashed' }}>
@@ -74,8 +99,8 @@ const Home: React.FC = () => {
           </Card>
         </Col>
       </Row>
-    </Space>
-  );
-};
+    </div>
+  </Space>
+);
 
 export default Home;

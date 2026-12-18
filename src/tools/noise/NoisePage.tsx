@@ -23,7 +23,7 @@ import { useEngineStatus, useFrameListener } from '../rta/audio/engineContext';
 import MicBar from '../rta/components/MicBar';
 import ToolHeader from '../rta/components/ToolHeader';
 import { useDisplayUnit } from '../rta/hooks';
-import { rtaPath } from '../rta/paths';
+import { MIC_PATH } from '../mic/paths';
 import NoiseChart, { RatingKind } from './components/NoiseChart';
 import { aWeightedTotal, NoiseLog } from './dsp/noiseLog';
 import {
@@ -116,8 +116,8 @@ const NoisePage: React.FC = () => {
               <>
                 NC and NR compare levels in dB SPL, so a rating needs a
                 calibrated mic. Calibrate on the{' '}
-                <Link to={rtaPath('calibration')}>Calibrate Speaker</Link> page;
-                until then the chart shows dBFS.
+                <Link to={MIC_PATH}>Calibrate Mic</Link> page; until then the
+                chart shows dBFS.
               </>
             }
           />

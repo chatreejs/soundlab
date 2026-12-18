@@ -9,7 +9,7 @@ import { Weighting, WEIGHTINGS, weightedLevel } from '../dsp/weighting';
 import { useAppDispatch, useDisplayUnit, useRtaState } from '../hooks';
 import { bandLevels } from '../levels';
 import { AVERAGING_NAMES } from '../options';
-import { rtaPath } from '../paths';
+import { MIC_PATH } from '../../mic/paths';
 import { setAnalyzer } from '../slice';
 import { targetView } from '../view';
 import WeightingHelp from './WeightingHelp';
@@ -117,7 +117,7 @@ const LiveStats: React.FC = () => {
               {calibrated
                 ? `Against a ${calibration.weighting}-weighted meter. `
                 : 'Levels are in dBFS. '}
-              <Link to={rtaPath('calibration')}>
+              <Link to={MIC_PATH}>
                 {calibrated ? 'Recalibrate' : 'Calibrate'}
               </Link>
             </>

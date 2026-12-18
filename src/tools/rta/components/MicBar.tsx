@@ -16,7 +16,7 @@ import { useEngine, useEngineStatus } from '../audio/engineContext';
 import { listInputs } from '../audio/RtaEngine';
 import { useAppDispatch, useDisplayUnit, useRtaState } from '../hooks';
 import { FFT_SIZES, FftSize } from '../interfaces';
-import { rtaPath } from '../paths';
+import { MIC_PATH } from '../../mic/paths';
 import { setAnalyzer } from '../slice';
 import LevelMeter from './LevelMeter';
 import { formatSignedDb } from '@utils';
@@ -125,7 +125,7 @@ const MicBar: React.FC<IMicBarProps> = ({ meter = true }) => {
               Calibrated {formatSignedDb(calibration.offset)} dB
             </Tag>
           ) : (
-            <Link to={rtaPath('calibration')}>
+            <Link to={MIC_PATH}>
               <Tag color="gold">Uncalibrated: levels in dBFS</Tag>
             </Link>
           )}

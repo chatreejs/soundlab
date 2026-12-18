@@ -2,7 +2,7 @@
 
 Audio measurement tools in the browser, built with React 19, TypeScript, Vite, Ant Design 5, Redux Toolkit with `redux-persist`, and Highcharts. Audio never leaves your machine, and the app keeps its settings in localStorage.
 
-The tools share one audio engine, so the mic and the signal generator keep running when you switch between them.
+The tools share one audio engine, so the mic and the signal generator keep running when you switch between them. The menu groups them as Live monitoring (RTA, SPL, Noise rating), Room measurement (Measure, Room modes) and Calibration (Calibrate Mic, Calibrate Speaker), with the Manual last.
 
 ## RTA (`/rta`)
 
@@ -14,7 +14,7 @@ The spectrogram colors follow the RTA's level range. Its time detail depends on 
 
 A sound level meter that logs while the mic is on, on any page. Three tiles each show one metric in Z, A or C weighting: Fast, Slow, peak, or a rolling Leq over 1, 5, 10, 15 or 60 minutes or since the reset. Each tile shows the metric's max and when it happened, and turns yellow within 3 dB of the limit and red above it. Under the tiles, one chart shows the rolling Leq against the limit and another shows each second's peak, Fast max and Leq. Below them are LFmax, L10, L50, L90 and Leq over the chosen time range. The log keeps a day, and CSV export writes every second for all three weightings.
 
-An audio worklet filters every sample through digital A and C weighting filters (IEC 61672, in `spl/dsp/weightingFilter.ts`) and keeps Fast (125 ms) and Slow (1 s) exponential averages. Levels read in dB SPL once the mic is calibrated on the Monitor calibration page.
+An audio worklet filters every sample through digital A and C weighting filters (IEC 61672, in `spl/dsp/weightingFilter.ts`) and keeps Fast (125 ms) and Slow (1 s) exponential averages. Levels read in dB SPL once the mic is calibrated on the Calibrate Mic page.
 
 ## Measure (`/measure`)
 
@@ -40,6 +40,10 @@ From a rectangular room's length, width and height, lists the axial, tangential 
 
 A guide for people who aren't sound engineers. It covers decibels, adding levels, RMS and peak, dBFS, mic calibration, Fast and Slow, Leq, L10/L50/L90, hearing safety, frequency, A/C/Z weighting, the FFT and fractional-octave bands, pink noise, tones, sweeps and stereo noise, target curves, room modes, the impulse response and reverb time. Each topic has its formulas and an example chart. The charts are computed by the app's own measuring code, so they match what the app does.
 
+## Calibrate Mic (`/mic-calibration`)
+
+A browser only sees dBFS. Four short steps set the mic up: place the mic and a sound level meter at the seat and start the mic, play pink noise from 500 Hz to 2 kHz and turn the speakers up to about 79 dB, check the mic level, then type what the meter reads. From then on every tool shows levels in dB SPL. An SPL check beside the steps shows the mic's Slow and Fast level in Z, A or C, so you can compare it with the meter straight after. The offset can also be set by hand or cleared.
+
 ## Calibrate Speaker (`/monitor-calibration`)
 
 A real-time analyzer for calibrating monitor speakers with a microphone. It has these parts.
@@ -54,7 +58,6 @@ A real-time analyzer for calibrating monitor speakers with a microphone. It has 
   - Noise can play as separate, uncorrelated noise on each speaker, so an off-center mic doesn't pick up a comb filter.
 - **Target.** Flat, Studio tilt and Room house presets, or a custom bass lift and treble slope, with a frequency range and a tolerance. The target either follows the measured level over a frequency range or sits at a fixed level.
 - **Snapshots.** Capture up to 7 averaged curves and show or hide them on the analyzer. The compare chart draws them with the target, as absolute levels or relative to one snapshot. The table lists each snapshot's error against the target as MSE and RMS. Export the curves as CSV or as a JSON backup.
-- **Calibration.** A browser only sees dBFS. Play band-limited pink noise and enter what a reference SPL meter or a phone SPL app reads. From then on the app shows every level in dB SPL. The page walks a beginner through the speaker volume and the mic level step by step.
 
 ### How levels are computed
 

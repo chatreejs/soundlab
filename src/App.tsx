@@ -7,6 +7,7 @@ import {
   Grid,
   Layout,
   Menu,
+  MenuProps,
   Spin,
   theme,
 } from 'antd';
@@ -25,7 +26,8 @@ import {
   useThemeMode,
 } from '@config';
 import AppRoutes from './AppRoutes';
-import { TOOLS } from './tools';
+import { SECTIONS, TOOLS, toolsIn } from './tools';
+import type { ISoundLabTool } from './tools';
 
 const { Header, Sider, Content, Footer } = Layout;
 
@@ -66,13 +68,28 @@ const Main = styled(Content)`
   }
 `;
 
-const NAV_ITEMS = [
+type NavItem = NonNullable<MenuProps['items']>[number];
+
+const toolItem = (tool: ISoundLabTool): NavItem => ({
+  key: tool.path,
+  label: tool.name,
+  icon: tool.icon,
+});
+
+/**
+ * Home, the tools under their section titles, then the tools in no section.
+ * A collapsed menu has no room for titles, so it shows dividers instead.
+ */
+const navItems = (collapsed: boolean): NavItem[] => [
   { key: '/', label: 'Home', icon: <HomeOutlined /> },
-  ...TOOLS.map((tool) => ({
-    key: tool.path,
-    label: tool.name,
-    icon: tool.icon,
-  })),
+  ...SECTIONS.flatMap(({ key, name }): NavItem[] => {
+    const children = toolsIn(key).map(toolItem);
+    return collapsed
+      ? [{ type: 'divider', key: `${key}-divider` }, ...children]
+      : [{ type: 'group', key, label: name, children }];
+  }),
+  { type: 'divider', key: 'other-divider' },
+  ...toolsIn(undefined).map(toolItem),
 ];
 
 const AppLayout: React.FC = () => {
@@ -95,7 +112,7 @@ const AppLayout: React.FC = () => {
       theme="dark"
       mode="inline"
       selectedKeys={[activeTool?.path ?? location.pathname]}
-      items={NAV_ITEMS}
+      items={navItems(collapsed && !narrow)}
       onClick={({ key }) => {
         void navigate(key);
         setDrawerOpen(false);
