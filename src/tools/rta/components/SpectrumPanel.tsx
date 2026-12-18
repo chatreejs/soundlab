@@ -211,8 +211,10 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({
         },
       },
       // The monitor shows only the live curve and peak hold. It skips the
-      // legend and gives that height to the plot.
+      // legend and gives that height to the plot. It has no chart menu,
+      // since the app's fullscreen button shows the RTA on its own.
       legend: { enabled: !monitor },
+      exporting: { enabled: !monitor },
       xAxis: monitor
         ? { ...frequencyAxis(bands), title: { text: undefined } }
         : frequencyAxis(bands),
@@ -356,17 +358,8 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({
     // size directly
     const observer = new ResizeObserver(([entry]) => {
       const chart = spectrumRef.current?.chart;
-      // While the chart is fullscreen, `components/charts` sizes it to the
-      // screen. macOS resizes the window after going fullscreen, and this
-      // box's new size must not shrink the chart back.
-      if (
-        !chart ||
-        document.fullscreenElement === chart.container.parentElement
-      ) {
-        return;
-      }
       const { width, height } = entry.contentRect;
-      if (width && height) chart.setSize(width, height, false);
+      if (chart && width && height) chart.setSize(width, height, false);
     });
     observer.observe(box);
     return () => observer.disconnect();

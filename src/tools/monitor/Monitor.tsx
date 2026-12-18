@@ -1,11 +1,14 @@
-import { faChartColumn } from '@fortawesome/free-solid-svg-icons';
+import { faChartColumn, faCompress } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Card, Divider, Flex, Grid } from 'antd';
+import { Button, Card, Divider, Flex, Grid, Tooltip } from 'antd';
 import { useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
+import { toggleFullscreen, useFullscreen } from '@components';
+
 import LevelMeter from '../rta/components/LevelMeter';
 import MicBar from '../rta/components/MicBar';
+import MicControl from '../rta/components/MicControl';
 import Spectrogram from '../rta/components/Spectrogram';
 import SpectrogramLegend from '../rta/components/SpectrogramLegend';
 import SpectrumPanel from '../rta/components/SpectrumPanel';
@@ -29,6 +32,21 @@ const Panel = styled(Card)`
     display: flex;
     flex-direction: column;
   }
+`;
+
+/**
+ * Holds the RTA and input level cards over the whole screen, above the
+ * header and the menu. Popovers and drawers, such as the mic settings, still
+ * open above them.
+ */
+const Stage = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  background: var(--sl-bg);
 `;
 
 /**
@@ -69,14 +87,62 @@ const useHeightToBottom = (
  * The live monitoring page. One card holds the RTA and, at the same height
  * under it, the spectrogram, with the input meter on the right. On wide
  * screens it fills the window's height. On narrow ones the card has a fixed
- * height, with a sideways meter under it.
+ * height, with a sideways meter under it. In fullscreen the RTA and input
+ * level cards cover the screen on their own.
  */
 const Monitor: React.FC = () => {
   const screens = Grid.useBreakpoint();
   const wide = screens.lg !== false;
   const phone = screens.md === false;
   const area = useRef<HTMLDivElement>(null);
-  const height = useHeightToBottom(area, wide);
+  const fullscreen = useFullscreen();
+  const height = useHeightToBottom(area, wide && !fullscreen);
+
+  const inputPanel = (
+    <Panel
+      size="small"
+      title="Input level"
+      style={{ width: 190, flexShrink: 0 }}
+    >
+      <SoundLevel />
+      <Divider style={{ margin: '12px 0' }} />
+      <Flex vertical style={{ flex: 1, minHeight: 0 }}>
+        <LevelMeter vertical />
+      </Flex>
+    </Panel>
+  );
+
+  // In fullscreen, only the RTA and the input level show, for a screen at a
+  // live show
+  if (fullscreen) {
+    return (
+      <Stage>
+        <Panel
+          size="small"
+          title="RTA"
+          extra={
+            <Flex align="center" gap="small">
+              <SpectrogramLegend />
+              <MicControl />
+              <Tooltip title="Exit fullscreen (Esc)" placement="bottomRight">
+                <Button
+                  type="text"
+                  aria-label="Exit fullscreen"
+                  icon={<FontAwesomeIcon icon={faCompress} />}
+                  onClick={() => void toggleFullscreen()}
+                />
+              </Tooltip>
+            </Flex>
+          }
+          style={{ flex: 1, minWidth: 0 }}
+        >
+          <MicBar meter={false} />
+          <SpectrumPanel monitor below={<Spectrogram />} />
+        </Panel>
+        {inputPanel}
+      </Stage>
+    );
+  }
 
   if (!wide) {
     return (
@@ -119,17 +185,7 @@ const Monitor: React.FC = () => {
           >
             <SpectrumPanel monitor below={<Spectrogram />} />
           </Panel>
-          <Panel
-            size="small"
-            title="Input level"
-            style={{ width: 190, flexShrink: 0 }}
-          >
-            <SoundLevel />
-            <Divider style={{ margin: '12px 0' }} />
-            <Flex vertical style={{ flex: 1, minHeight: 0 }}>
-              <LevelMeter vertical />
-            </Flex>
-          </Panel>
+          {inputPanel}
         </Flex>
       </Flex>
     </>
