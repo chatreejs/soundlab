@@ -34,7 +34,12 @@ const SeatChart: React.FC = () => {
 
   const options = useMemo<Highcharts.Options>(
     () => ({
-      chart: { height: 260, animation: false },
+      // The Room modes charts keep the card's background instead of the black plot
+      chart: {
+        height: 260,
+        animation: false,
+        plotBackgroundColor: 'transparent',
+      },
       exporting: { enabled: false },
       xAxis: {
         min: 0,

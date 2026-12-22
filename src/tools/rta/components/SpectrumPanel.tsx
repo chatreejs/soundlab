@@ -61,16 +61,6 @@ type ChartRef = HighchartsReact.RefObject | null;
 const seriesOf = (ref: ChartRef, id: string) =>
   ref?.chart.get(id) as Highcharts.Series | undefined;
 
-/** The RTA's grid lines, in the colors for its plot background */
-const rtaGrid = (axis: Highcharts.XAxisOptions): Highcharts.XAxisOptions => ({
-  ...axis,
-  gridLineColor: 'var(--sl-rta-grid)',
-  plotLines: axis.plotLines?.map((line) => ({
-    ...line,
-    color: 'var(--sl-rta-grid-minor)',
-  })),
-});
-
 interface ISpectrumPanelProps {
   /**
    * The RTA monitor's layout. It has no target, deviation or snapshots, the
@@ -204,13 +194,8 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({
             animation: false,
             marginLeft: MONITOR_PLOT_MARGIN.left,
             marginRight: MONITOR_PLOT_MARGIN.right,
-            plotBackgroundColor: 'var(--sl-rta-plot)',
           }
-        : {
-            height: 440,
-            animation: false,
-            plotBackgroundColor: 'var(--sl-rta-plot)',
-          },
+        : { height: 440, animation: false },
       plotOptions: {
         series: {
           animation: false,
@@ -236,20 +221,16 @@ const SpectrumPanel: React.FC<ISpectrumPanelProps> = ({
       legend: { enabled: !monitor },
       exporting: { enabled: !monitor },
       xAxis: monitor
-        ? rtaGrid({ ...frequencyAxis(bands), title: { text: undefined } })
-        : rtaGrid(frequencyAxis(bands)),
+        ? { ...frequencyAxis(bands), title: { text: undefined } }
+        : frequencyAxis(bands),
       // Let Highcharts pick the level step, so labels stay apart on a short chart
       yAxis: monitor
         ? {
             ...levelAxis(yMax, yRange, unit),
             tickInterval: undefined,
             tickPixelInterval: 36,
-            gridLineColor: 'var(--sl-rta-grid)',
           }
-        : {
-            ...levelAxis(yMax, yRange, unit),
-            gridLineColor: 'var(--sl-rta-grid)',
-          },
+        : levelAxis(yMax, yRange, unit),
       tooltip: bandTooltip(bands, unit),
       series,
     };

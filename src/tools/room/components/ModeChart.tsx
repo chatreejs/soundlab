@@ -31,7 +31,12 @@ interface IModeChartProps {
 const ModeChart: React.FC<IModeChartProps> = ({ modes, schroeder }) => {
   const options = useMemo<Highcharts.Options>(
     () => ({
-      chart: { height: 300, animation: false },
+      // The Room modes charts keep the card's background instead of the black plot
+      chart: {
+        height: 300,
+        animation: false,
+        plotBackgroundColor: 'transparent',
+      },
       exporting: { enabled: false },
       xAxis: bassAxis({
         plotLines:

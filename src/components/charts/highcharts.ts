@@ -12,6 +12,7 @@ Highcharts.setOptions({
   chart: {
     style: { fontFamily: 'Outfit, sans-serif' },
     backgroundColor: 'transparent',
+    plotBackgroundColor: 'var(--sl-plot)',
     spacingTop: 16,
   },
   title: { text: undefined },
@@ -25,6 +26,7 @@ Highcharts.setOptions({
   xAxis: {
     lineColor: GRID_COLOR,
     tickColor: GRID_COLOR,
+    gridLineColor: GRID_COLOR,
     labels: { style: { color: TEXT_SECONDARY } },
   },
   yAxis: {
