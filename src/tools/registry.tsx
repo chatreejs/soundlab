@@ -120,7 +120,7 @@ export const TOOLS: ISoundLabTool[] = [
     section: 'room',
     name: 'Speaker placement',
     description:
-      'Find where your seat and speakers should go, before you measure. Enter the room size and it suggests the positions, draws them from above, and shows which bass notes the nearby walls take away.',
+      'Find where your seat, desk and speakers should go, before you measure, even with the desk in a corner. Shows the room in 3D with the spots where sound bounces toward you, predicts the bass at your seat, and maps where in the room the bass is smoothest.',
     icon: <FontAwesomeIcon icon={faCouch} />,
     path: PLACEMENT_PATH,
   },
