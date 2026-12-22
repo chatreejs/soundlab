@@ -31,7 +31,7 @@ export type ToolSection = 'live' | 'rehearsal' | 'room' | 'calibration';
 export const SECTIONS: { key: ToolSection; name: string }[] = [
   { key: 'live', name: 'Live monitoring' },
   { key: 'rehearsal', name: 'Rehearsal room' },
-  { key: 'room', name: 'Room measurement' },
+  { key: 'room', name: 'Acoustic measurement' },
   { key: 'calibration', name: 'Calibration' },
 ];
 

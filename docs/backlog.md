@@ -4,7 +4,7 @@ Tools to add, most useful first. Each one lists what it helps with, what it does
 
 ## 1. Distortion (THD)
 
-**Section:** Room measurement, as a page in Measure
+**Section:** Acoustic measurement, as a page in Measure
 
 **Helps with:** knowing how loud the speakers or the sub can play before they strain.
 
@@ -30,7 +30,7 @@ Tools to add, most useful first. Each one lists what it helps with, what it does
 
 ## 3. Absorption calculator
 
-**Section:** Room measurement
+**Section:** Acoustic measurement
 
 **Helps with:** choosing panels and bass traps, and how many, to bring the reverb time down to the studio range.
 

@@ -2,7 +2,7 @@
 
 Audio measurement tools in the browser, built with React 19, TypeScript, Vite, Ant Design 5, Redux Toolkit with `redux-persist`, and Highcharts. Audio never leaves your machine, and the app keeps its settings in localStorage.
 
-The tools share one audio engine, so the mic and the signal generator keep running when you switch between them. The menu groups them as Live monitoring (RTA, SPL, Noise rating), Room measurement (Measure, EQ suggestions, Room modes, Speaker placement) and Calibration (Calibrate Mic, Calibrate Speaker), with the Manual last.
+The tools share one audio engine, so the mic and the signal generator keep running when you switch between them. The menu groups them as Live monitoring (RTA, SPL, Noise rating), Rehearsal room (Sound check), Acoustic measurement (Measure, EQ suggestions, Room modes, Speaker placement) and Calibration (Calibrate Mic, Calibrate Speaker), with the Manual last.
 
 ## RTA (`/rta`)
 
