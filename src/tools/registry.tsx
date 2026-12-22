@@ -3,6 +3,7 @@ import {
   faCouch,
   faChartColumn,
   faCube,
+  faDrum,
   faFilter,
   faFlask,
   faGauge,
@@ -21,13 +22,15 @@ import { NOISE_PATH } from './noise/paths';
 import { PLACEMENT_PATH } from './placement/paths';
 import { ROOM_PATH } from './room/paths';
 import { CALIBRATION_TOOL_PATH } from './rta/paths';
+import { SOUNDCHECK_PATH } from './soundcheck/paths';
 import { SPL_PATH } from './spl/paths';
 
-export type ToolSection = 'live' | 'room' | 'calibration';
+export type ToolSection = 'live' | 'rehearsal' | 'room' | 'calibration';
 
 /** The menu's sections, in order. Tools without a section come after them. */
 export const SECTIONS: { key: ToolSection; name: string }[] = [
   { key: 'live', name: 'Live monitoring' },
+  { key: 'rehearsal', name: 'Rehearsal room' },
   { key: 'room', name: 'Room measurement' },
   { key: 'calibration', name: 'Calibration' },
 ];
@@ -75,6 +78,15 @@ export const TOOLS: ISoundLabTool[] = [
       'Check whether your room is quiet enough for recording, mixing or watching movies. Measures background noise such as air conditioning and traffic, and gives it a standard rating to compare with what studios aim for.',
     icon: <FontAwesomeIcon icon={faMicrophoneSlash} />,
     path: NOISE_PATH,
+  },
+  {
+    key: 'soundcheck',
+    section: 'rehearsal',
+    name: 'Sound check',
+    description:
+      'Set up each instrument before the band plays. Shows how far to turn the gain, where the instrument sits from bass to treble with the frequencies to listen for, how loud it is in the room, and keeps a sheet of every channel.',
+    icon: <FontAwesomeIcon icon={faDrum} />,
+    path: SOUNDCHECK_PATH,
   },
   {
     key: 'measure',

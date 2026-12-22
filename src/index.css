@@ -61,6 +61,11 @@ body {
   --sl-zone-over: #e03131;
   /* The outline of every level meter's bar */
   --sl-meter-border: #8c8c8c;
+  /* Sound check colors for an instrument's notes, its overtones and the gain target zone */
+  --sl-range-notes: rgba(58, 91, 217, 0.16);
+  --sl-range-overtones: rgba(58, 91, 217, 0.06);
+  --sl-range-highlight: rgba(242, 166, 0, 0.22);
+  --sl-gain-zone: rgba(18, 161, 80, 0.22);
 }
 
 :root[data-theme='dark'] {
@@ -89,6 +94,10 @@ body {
   --sl-zone-near: #ffd43b;
   --sl-zone-over: #ff6b6b;
   --sl-meter-border: #8c8c8c;
+  --sl-range-notes: rgba(120, 146, 255, 0.22);
+  --sl-range-overtones: rgba(120, 146, 255, 0.08);
+  --sl-range-highlight: rgba(255, 212, 59, 0.2);
+  --sl-gain-zone: rgba(61, 220, 132, 0.25);
 }
 
 /* A tap or long press on a control must not select its label */

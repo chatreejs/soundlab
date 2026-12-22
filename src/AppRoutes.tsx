@@ -9,6 +9,7 @@ import { CALIBRATION_TOOL_PATH, RtaRoutes } from './tools/rta';
 import { NOISE_PATH, NoiseRoutes } from './tools/noise';
 import { PLACEMENT_PATH, PlacementRoutes } from './tools/placement';
 import { ROOM_PATH, RoomRoutes } from './tools/room';
+import { SOUNDCHECK_PATH, SoundCheckRoutes } from './tools/soundcheck';
 import { SPL_PATH, SplProvider, SplRoutes } from './tools/spl';
 import Home from './views/home/Home';
 
@@ -31,6 +32,7 @@ const AppRoutes: React.FC = () => (
         <Route path={`${ROOM_PATH}/*`} element={<RoomRoutes />} />
         <Route path={`${PLACEMENT_PATH}/*`} element={<PlacementRoutes />} />
         <Route path={`${NOISE_PATH}/*`} element={<NoiseRoutes />} />
+        <Route path={`${SOUNDCHECK_PATH}/*`} element={<SoundCheckRoutes />} />
         <Route path={`${MANUAL_PATH}/*`} element={<ManualRoutes />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

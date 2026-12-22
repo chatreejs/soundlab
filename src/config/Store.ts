@@ -18,6 +18,7 @@ import eqReducer from '../tools/eq/slice';
 import measureReducer from '../tools/measure/slice';
 import roomReducer from '../tools/room/slice';
 import rtaReducer from '../tools/rta/slice';
+import soundCheckReducer from '../tools/soundcheck/slice';
 import splReducer from '../tools/spl/slice';
 
 /**
@@ -45,6 +46,7 @@ const rootReducer = combineReducers({
   measure: measureReducer,
   room: roomReducer,
   eq: eqReducer,
+  soundcheck: soundCheckReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
