@@ -48,7 +48,8 @@ const Label = styled.span`
 
 /**
  * A waterfall of the unaveraged spectrum. Frequency runs across on the same
- * scale as the RTA above it, and time runs down with the newest frame on top.
+ * scale as the RTA above it, and time runs up with the newest frame at the
+ * bottom.
  * Color shows the level over the RTA's level range.
  */
 const Spectrogram: React.FC = () => {
@@ -114,19 +115,19 @@ const Spectrogram: React.FC = () => {
             );
       pixels.set(COLORS.subarray(step * 4, step * 4 + 4), x * 4);
     });
-    // Scroll the history down a row, then draw the newest frame on top
+    // Scroll the history up a row, then draw the newest frame at the bottom
     context.drawImage(
       canvas,
-      0,
-      0,
-      canvas.width,
-      ROWS - 1,
       0,
       1,
       canvas.width,
       ROWS - 1,
+      0,
+      0,
+      canvas.width,
+      ROWS - 1,
     );
-    context.putImageData(row, 0, 0);
+    context.putImageData(row, 0, ROWS - 1);
   });
 
   const x = (f: number) => ((Math.log10(f) - minLog) / (maxLog - minLog)) * 100;
@@ -141,9 +142,9 @@ const Spectrogram: React.FC = () => {
         <Canvas
           ref={canvasRef}
           role="img"
-          aria-label="Spectrogram: frequency across, time down, newest at the top"
+          aria-label="Spectrogram: frequency across, time up, newest at the bottom"
         />
-        {[0, SECONDS / 2, SECONDS].map((s, i) => (
+        {[SECONDS, SECONDS / 2, 0].map((s, i) => (
           <Label
             key={s}
             style={{

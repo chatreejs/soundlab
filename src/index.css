@@ -53,6 +53,7 @@ body {
   --sl-rta-plot: transparent;
   --sl-rta-grid: #ececec;
   --sl-rta-grid-minor: #f6f6f6;
+  --sl-rta-live: #12a150;
   --sl-crosshair: rgba(0, 0, 0, 0.06);
   --sl-target: #191919;
   --sl-tolerance: rgba(25, 25, 25, 0.07);
@@ -87,6 +88,7 @@ body {
   --sl-rta-plot: #000;
   --sl-rta-grid: #333;
   --sl-rta-grid-minor: #1c1c1c;
+  --sl-rta-live: #3ddc84;
   --sl-crosshair: rgba(255, 255, 255, 0.08);
   --sl-target: #e8e9ee;
   --sl-tolerance: rgba(255, 255, 255, 0.1);
