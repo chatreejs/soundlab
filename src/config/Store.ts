@@ -26,7 +26,7 @@ import splReducer from '../tools/spl/slice';
  * saved under any other version, and every tool starts from its initial
  * state; there are no migrations. Versions 1 to 4 had them, so keep counting up from 5.
  */
-const STORE_VERSION = 8;
+const STORE_VERSION = 9;
 
 const persistConfig = {
   key: 'soundlab-store',

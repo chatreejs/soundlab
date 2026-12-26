@@ -23,9 +23,9 @@ import styled from 'styled-components';
 import { formatSignedDb } from '@utils';
 import { MIC_PATH } from '../../mic/paths';
 import { useEngine, useEngineStatus } from '../audio/engineContext';
-import { listInputs } from '../audio/RtaEngine';
+import { isSingleChannel, listInputs } from '../audio/RtaEngine';
 import { useAppDispatch, useDisplayUnit, useRtaState } from '../hooks';
-import { FFT_SIZES, FftSize } from '../interfaces';
+import { FFT_SIZES, FftSize, InputChannel } from '../interfaces';
 import { setAnalyzer } from '../slice';
 
 const { Text } = Typography;
@@ -61,6 +61,16 @@ const MicSettings: React.FC<{ onNavigate: () => void }> = ({ onNavigate }) => {
       );
   }, [refreshInputs]);
 
+  // A running mic reports its own channel count. Some browsers don't list the
+  // system default as a device, so its count is unknown until the mic starts.
+  const singleChannel = running
+    ? status.inputChannel === null
+    : isSingleChannel(
+        inputs.find(
+          (input) => input.deviceId === (analyzer.deviceId ?? 'default'),
+        ),
+      );
+
   const sampleRate = status.sampleRate;
   const binWidth = (size: FftSize) =>
     sampleRate ? ` · ${(sampleRate / size).toFixed(1)} Hz` : '';
@@ -83,11 +93,32 @@ const MicSettings: React.FC<{ onNavigate: () => void }> = ({ onNavigate }) => {
           ]}
           onChange={(value) => {
             const deviceId = value === 'default' ? null : value;
-            dispatch(setAnalyzer({ deviceId }));
-            if (running) void engine.start(deviceId);
+            // Most mics have only one channel, so go back to Input 1
+            dispatch(setAnalyzer({ deviceId, inputChannel: 1 }));
+            if (running) void engine.start(deviceId, 1);
           }}
         />
       </Field>
+      {!singleChannel && (
+        <Field>
+          <Text type="secondary">Channel</Text>
+          <Select<InputChannel>
+            value={analyzer.inputChannel}
+            options={[
+              { label: 'Input 1', value: 1 },
+              { label: 'Input 2', value: 2 },
+            ]}
+            onChange={(inputChannel) => {
+              dispatch(setAnalyzer({ inputChannel }));
+              if (running) void engine.start(analyzer.deviceId, inputChannel);
+            }}
+          />
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            On an audio interface, the input the mic is plugged into. Calibrate
+            again after changing the input or channel.
+          </Text>
+        </Field>
+      )}
       <Field>
         <Text type="secondary">FFT size</Text>
         <Select<FftSize>
@@ -152,7 +183,9 @@ const MicControl: React.FC = () => {
       icon={<FontAwesomeIcon icon={faMicrophoneSlash} />}
       aria-label="Start mic"
       loading={status.mic === 'starting'}
-      onClick={() => void engine.start(analyzer.deviceId)}
+      onClick={() =>
+        void engine.start(analyzer.deviceId, analyzer.inputChannel)
+      }
     >
       {!narrow && 'Start mic'}
     </Button>

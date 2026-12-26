@@ -25,6 +25,7 @@ export const initialRtaState: IRtaState = {
     yMax: -10,
     yRange: 80,
     deviceId: null,
+    inputChannel: 1,
   },
   signal: DEFAULT_SIGNAL,
   calibration: { offset: null, weighting: 'C', reference: 75, date: null },

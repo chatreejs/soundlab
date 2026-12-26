@@ -23,6 +23,9 @@ export const MIN_TEST_LEVEL = -50;
 export const TARGET_SPL = 79;
 export const TARGET_SPL_RANGE = [75, 85] as const;
 
+/** The lowest mic level in dBFS that calibration accepts */
+export const MIN_CALIBRATION_LEVEL = -65;
+
 /** The mic's Slow level in dBFS with one weighting, or null when the mic is off */
 export const slowLevel = (log: SplLog, weighting: Weighting): number | null => {
   const value = log.value('slow', weightingIndex(weighting));

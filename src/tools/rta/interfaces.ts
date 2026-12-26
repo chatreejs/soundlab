@@ -8,6 +8,9 @@ export type FftSize = 8192 | 16384 | 32768;
 
 export const FFT_SIZES: FftSize[] = [8192, 16384, 32768];
 
+/** An audio interface's Input 1 or Input 2 */
+export type InputChannel = 1 | 2;
+
 export interface IAnalyzerSettings {
   resolution: Resolution;
   averaging: AveragingMode;
@@ -23,6 +26,8 @@ export interface IAnalyzerSettings {
   yRange: number;
   /** The microphone, or null for the system default */
   deviceId: string | null;
+  /** Which of the microphone's inputs to measure, on an audio interface */
+  inputChannel: InputChannel;
 }
 
 export type { ISignalSettings };

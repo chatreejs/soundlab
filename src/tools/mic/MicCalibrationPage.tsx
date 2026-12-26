@@ -40,6 +40,7 @@ import MicLevelBar from './components/MicLevelBar';
 import SplCheck from './components/SplCheck';
 import {
   MAX_TEST_LEVEL,
+  MIN_CALIBRATION_LEVEL,
   MIN_TEST_LEVEL,
   offsetFor,
   slowLevel,
@@ -73,12 +74,14 @@ const Instructions = styled.ol`
 /** Starts the mic, or says it is on */
 const MicButton: React.FC = () => {
   const engine = useEngine();
-  const { mic } = useEngineStatus();
+  const { mic, deviceLabel, inputChannel } = useEngineStatus();
   const { analyzer } = useRtaState();
   if (mic === 'running') {
     return (
       <Text type="success">
-        <FontAwesomeIcon icon={faCircleCheck} /> Mic is on
+        <FontAwesomeIcon icon={faCircleCheck} /> Mic is on:{' '}
+        {deviceLabel ?? 'unknown mic'}
+        {inputChannel !== null && `, input ${inputChannel}`}
       </Text>
     );
   }
@@ -87,7 +90,9 @@ const MicButton: React.FC = () => {
       type="primary"
       icon={<FontAwesomeIcon icon={faMicrophone} />}
       loading={mic === 'starting'}
-      onClick={() => void engine.start(analyzer.deviceId)}
+      onClick={() =>
+        void engine.start(analyzer.deviceId, analyzer.inputChannel)
+      }
     >
       Start mic
     </Button>
@@ -200,6 +205,10 @@ const MicCalibrationPage: React.FC = () => {
   const measured = slowLevel(log, weighting);
   const proposed = measured === null ? null : offsetFor(reference, measured);
 
+  // A level this low usually means the input has no mic on it or the gain is
+  // down. Calibrating to it would make every reading far too high.
+  const tooQuiet = measured !== null && measured < MIN_CALIBRATION_LEVEL;
+
   const setOffset = (offset: number | null) =>
     dispatch(
       calibrate({
@@ -224,7 +233,11 @@ const MicCalibrationPage: React.FC = () => {
               Set the meter to <Text strong>{weighting}</Text> weighting and{' '}
               <Text strong>Slow</Text>.
             </li>
-            <li>Set the computer’s mic volume to about 75 %.</li>
+            <li>
+              Set the computer’s mic volume to about 75 %. On an audio
+              interface, use its gain knob instead, and turn on 48V if the mic
+              needs it.
+            </li>
             <li>
               Turn off the computer’s sound processing.
               <ul>
@@ -235,7 +248,10 @@ const MicCalibrationPage: React.FC = () => {
                 <li>Windows: turn off audio enhancements for the mic.</li>
               </ul>
             </li>
-            <li>Press Start mic.</li>
+            <li>
+              Press Start mic and check that it names the right mic. To change
+              the mic or its input, open the gear at the top of the page.
+            </li>
           </Instructions>
           <MicButton />
         </>
@@ -314,7 +330,7 @@ const MicCalibrationPage: React.FC = () => {
             <Button
               type="primary"
               icon={<FontAwesomeIcon icon={faCrosshairs} />}
-              disabled={proposed === null}
+              disabled={proposed === null || tooQuiet}
               onClick={() => {
                 dispatch(calibrate({ offset: proposed, weighting, reference }));
                 setManual(proposed);
@@ -324,6 +340,15 @@ const MicCalibrationPage: React.FC = () => {
               Calibrate
             </Button>
           </Flex>
+          {tooQuiet && !done && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginTop: 12 }}
+              message="The mic signal is too quiet to calibrate"
+              description="Play the test noise, check the mic and its input in the gear menu, and turn up the mic volume or the interface’s gain."
+            />
+          )}
           {done ? (
             <Alert
               type="success"

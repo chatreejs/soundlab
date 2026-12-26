@@ -18,7 +18,7 @@ import {
   IBinMap,
   PowerAverager,
 } from '../dsp/spectrum';
-import type { FftSize } from '../interfaces';
+import type { FftSize, InputChannel } from '../interfaces';
 import { isTapQuiet } from './tapGuard';
 
 export interface IEngineStatus {
@@ -26,6 +26,8 @@ export interface IEngineStatus {
   error: string | null;
   sampleRate: number | null;
   deviceLabel: string | null;
+  /** The channel being measured, or null for a mic with only one */
+  inputChannel: InputChannel | null;
   /** The signal generator is playing */
   signal: boolean;
   /** Where the L/R signal plays right now, or null for other signals */
@@ -54,13 +56,10 @@ type Listener<T> = (value: T) => void;
 
 /**
  * Something else that listens to the mic, such as the SPL meter. The engine
- * calls it with the mic's source node each time the mic starts, and it returns
- * what to do when the mic stops.
+ * calls it with the mic's chosen channel, in mono, each time the mic starts,
+ * and it returns what to do when the mic stops.
  */
-export type InputTap = (
-  context: AudioContext,
-  source: MediaStreamAudioSourceNode,
-) => () => void;
+export type InputTap = (context: AudioContext, source: AudioNode) => () => void;
 
 /** How often the engine sends a new frame to listeners */
 const EMIT_INTERVAL_MS = 50;
@@ -95,7 +94,9 @@ const errorMessage = (error: unknown): string => {
 export class RtaEngine {
   private context: AudioContext | null = null;
   private stream: MediaStream | null = null;
-  private source: MediaStreamAudioSourceNode | null = null;
+  private input: MediaStreamAudioSourceNode | null = null;
+  /** The chosen channel of `input`, in mono */
+  private source: AudioNode | null = null;
   private analyser: AnalyserNode | null = null;
   private map: IBinMap | null = null;
   private binDb = new Float32Array(0);
@@ -124,6 +125,7 @@ export class RtaEngine {
     error: null,
     sampleRate: null,
     deviceLabel: null,
+    inputChannel: null,
     signal: false,
     side: null,
   };
@@ -190,7 +192,10 @@ export class RtaEngine {
 
   // Microphone
 
-  async start(deviceId: string | null): Promise<void> {
+  async start(
+    deviceId: string | null,
+    inputChannel: InputChannel,
+  ): Promise<void> {
     this.stopMic();
     this.setStatus({ mic: 'starting', error: null });
     try {
@@ -204,10 +209,21 @@ export class RtaEngine {
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false,
-          channelCount: 1,
+          channelCount: { ideal: 2 },
         },
       });
-      this.source = context.createMediaStreamSource(this.stream);
+      const track = this.stream.getAudioTracks()[0];
+      // A mic with one channel is silent on Input 2, so ignore that setting
+      const singleChannel = isSingleChannel(track);
+      this.input = context.createMediaStreamSource(this.stream);
+      // Every tool gets this one channel. With two, the analyser would mix
+      // them while the SPL worklet read only the first, so the RTA and the
+      // SPL meter would show different levels.
+      const splitter = context.createChannelSplitter(2);
+      const mono = context.createGain();
+      this.input.connect(splitter);
+      splitter.connect(mono, singleChannel ? 0 : inputChannel - 1);
+      this.source = mono;
       this.analyser = context.createAnalyser();
       this.analyser.smoothingTimeConstant = 0;
       this.source.connect(this.analyser);
@@ -220,7 +236,8 @@ export class RtaEngine {
       this.setStatus({
         mic: 'running',
         sampleRate: context.sampleRate,
-        deviceLabel: this.stream.getAudioTracks()[0]?.label || null,
+        deviceLabel: track?.label || null,
+        inputChannel: singleChannel ? null : inputChannel,
       });
     } catch (error) {
       this.stopMic();
@@ -237,8 +254,10 @@ export class RtaEngine {
     cancelAnimationFrame(this.frameId);
     this.tapCleanups.forEach((cleanup) => cleanup());
     this.tapCleanups.clear();
+    this.input?.disconnect();
     this.source?.disconnect();
     this.stream?.getTracks().forEach((track) => track.stop());
+    this.input = null;
     this.source = null;
     this.stream = null;
     this.analyser = null;
@@ -506,6 +525,21 @@ export class RtaEngine {
     this.frameListeners.clear();
   }
 }
+
+/**
+ * Whether a mic, or its running track, has only one channel. Returns false
+ * when the browser doesn't report the channel count, so the user can still
+ * pick a channel.
+ */
+export const isSingleChannel = (
+  source: MediaDeviceInfo | MediaStreamTrack | undefined,
+): boolean => {
+  if (!source || !('getCapabilities' in source)) return false;
+  const { channelCount } = (
+    source as { getCapabilities: () => MediaTrackCapabilities }
+  ).getCapabilities();
+  return channelCount?.max === 1;
+};
 
 /** Audio inputs. Labels are empty until the user allows microphone access. */
 export const listInputs = async (): Promise<MediaDeviceInfo[]> => {
